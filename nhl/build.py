@@ -1,4 +1,4 @@
-"""Construit l'appli : python3 -m nhl.build  ->  index.html"""
+"""Construit l'appli : python3 -m nhl.build  ->  public/index.html"""
 import json, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -259,7 +259,7 @@ def build():
         g["changes"] = moved.get(g["id"], [])
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = (ROOT / "web" / "template.html").read_text().replace("__DATA__", js)
-    (ROOT / "index.html").write_text(html)
+    (ROOT / "public" / "index.html").write_text(html)
     print(f"{len(out)} matchs, {len(html) // 1024} Ko, dernier match pris en compte : {data['last']}, gardien deviné : {data['test']['goalie']:.0%}")
     r = data["bilan"]
     print(f"Bilan : {sum(t['ok'] for t in r['types'])} conseils réussis sur {sum(t['n'] for t in r['types'])}, {r['matches']} matchs jugés, {r['waiting']} en attente")
