@@ -133,6 +133,11 @@ def from_dfo(combos, people, squad, warn=print):
         if i is None and cat == "oi":
             out[p["name"]] = p["injuryStatus"] or "ir"  # pas encore joué cette saison : nom seul
             continue
+        if i is None and cat == "ev" and grp[0] in "fd":
+            gone = find(p["name"], {k: n for k, n in people.items() if k not in squad})
+            if gone:  # encore dans les lignes, mais retiré de l'effectif officiel (suspension, renvoi...)
+                out[gone] = "retiré"
+                continue
         if i is None:
             warn(f"{combos['teamAbbreviation']} : {p['name']} ({grp}) absent de l'effectif NHL")
             continue

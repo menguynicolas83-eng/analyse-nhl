@@ -108,4 +108,10 @@ class T(unittest.TestCase):
         self.assertEqual((r["types"][0]["gain"], r["types"][4]["n"], r["matches"]), (6.0, 0, 1))
 
 
+    def test_player_removed_from_roster(self):
+        row = dict(name="Nikita Kucherov", categoryIdentifier="ev", groupIdentifier="f1", injuryStatus=None, gameTimeDecision=False)
+        ln, out, _ = from_dfo(dict(teamAbbreviation="TBL", players=[row]), {1: "Nikita Kucherov", 2: "Brayden Point"}, {2: "F"})
+        self.assertEqual((ln["f"], out), ([], {1: "retiré"}))
+
+
 unittest.main() if __name__ == "__main__" else None
