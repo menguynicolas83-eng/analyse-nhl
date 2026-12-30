@@ -1,0 +1,10 @@
+# Analyse des matchs NHL
+
+`python3 -m nhl.build` télécharge les données et écrit `index.html` (Python 3.11+, aucune dépendance).
+`python3 -m unittest tests.test_model` lance les tests.
+
+- `nhl/fetch.py` : NHL, MoneyPuck (xG, usage non commercial, source à citer), DailyFaceoff (lignes, blessés, gardiens)
+- `nhl/model.py` : modèle de buts, gardiens, joueurs ; `nhl/lineups.py` : compositions et styles
+- `nhl/facts.py` : faits marquants ; `nhl/backtest.py` : test sur le passé ; `web/template.html` : interface
+- `nhl/bilan.py` : bilan des conseils, conservé dans `bilan.json` (à ne jamais perdre)
+- Chaque été, ajouter la nouvelle saison à `SEASONS` dans `nhl/build.py`

@@ -1,0 +1,111 @@
+import random, unittest
+from datetime import datetime, timezone
+from nhl import bilan
+from nhl.facts import player_facts
+from nhl.lineups import find, from_dfo, lines, project
+from nhl.model import State, Players, markets, at_least_one
+
+
+class T(unittest.TestCase):
+    def test_probabilities_are_coherent(self):
+        m = markets(3.4, 2.6, (1.1, .95, 1, 1))
+        self.assertAlmostEqual(m["home"] + m["away"], 1, 6)
+        self.assertAlmostEqual(m["reg_home"] + m["reg_draw"] + m["reg_away"], 1, 6)
+        self.assertGreater(m["home"], m["away"])
+        self.assertLess(m["home_m15"], m["reg_home"])
+        o = list(m["over"].values())
+        self.assertEqual(o, sorted(o, reverse=True))
+
+    def test_symmetry(self):
+        m = markets(3, 3)
+        self.assertAlmostEqual(m["home"], .5, 9)
+
+    def test_learns_strong_team_and_goalie(self):
+        random.seed(1)
+        s = State()
+        for i in range(120):
+            day = f"2025-{1 + i // 28:02d}-{1 + i % 28:02d}"
+            s.update(dict(date=day, season=1, home="A", away="B", hg=random.choice([3, 4, 5]), ag=2,
+                          hs=34, **{"as": 26}, goalies=[("ga", 1, 26), ("gb", 5, 34)]))
+        lh, la = s.lambdas("A", "B", "2025-09-01")
+        self.assertGreater(lh, la)
+        self.assertLess(s.goalie_factor("ga"), 1)
+        self.assertGreater(s.goalie_factor("gb"), 1)
+
+    def test_player_rates_shrink(self):
+        p = Players()
+        p.update(1, "F", 3, 0, 4)  # un triplé ne fait pas une star
+        g, _ = p.rates(1, "F")
+        self.assertLess(g, .5)
+        self.assertLess(at_least_one(g), .4)
+
+
+    def test_missing_players_lower_chances(self):
+        s = State()
+        full, weak = s.lambdas("A", "B", "2025-09-01"), s.lambdas("A", "B", "2025-09-01", hl=.85)
+        self.assertLess(weak[0], full[0])
+        self.assertGreater(weak[1], full[1])
+
+    def test_lines_and_projection(self):
+        pos = {**{i: "F" for i in range(1, 7)}, **{i: "D" for i in range(7, 11)}, **{i: "F" for i in range(20, 25)}}
+        sh = lambda i, t, a, b: dict(typeCode=517, playerId=i, teamAbbrev=t, period=1, startTime=a, endTime=b, duration="00:40")
+        x = [sh(i, "A", "00:00", "00:40") for i in (1, 2, 3, 7, 8)] + [sh(i, "A", "00:40", "01:10") for i in (4, 5, 6, 9, 10)]
+        x += [sh(i, "B", "00:00", "01:10") for i in range(20, 25)]
+        r = lines(x, "A", pos)
+        self.assertEqual([set(u) for u in r["f"]], [{1, 2, 3}, {4, 5, 6}])
+        self.assertEqual([set(u) for u in r["d"]], [{7, 8}, {9, 10}])
+        squad = {**{i: "F" for i in range(14)}, **{i: "D" for i in range(20, 27)}}
+        last = list(range(12)) + list(range(20, 26))
+        team, extra = project(last, squad, {0}, {12: 5, 13: 9})
+        self.assertEqual(extra, [13])
+        self.assertEqual(len(team), 18)
+
+
+    def test_facts(self):
+        card = dict(careerTotals=dict(regularSeason=dict(goals=99, assists=40, points=139, gamesPlayed=300)),
+                    seasonTotals=[dict(leagueAbbrev="NHL", gameTypeId=2, gamesPlayed=80, teamName=dict(default="Boston Bruins"))])
+        t = " ".join(x for _, x in player_facts("X", card, [], ("Boston", "Bruins"), True))
+        self.assertIn("100e but", t)
+        self.assertIn("ancien club, Boston Bruins, avec qui il a joué 80", t)
+        self.assertEqual(player_facts("X", card, [], ("Dallas", "Stars"), False), [])
+
+
+    def test_name_matching(self):
+        p = {1: "Leevi Meriläinen", 2: "Sebastian Aho", 3: "Mitchell Marner"}
+        self.assertEqual(find("Leevi Merilainen", p), 1)
+        self.assertEqual(find("Mitch Marner", p), 3)
+        self.assertIsNone(find("John Doe", p))
+
+
+    def test_two_players_same_name(self):
+        row = lambda c, g: dict(name="Elias Pettersson", categoryIdentifier=c, groupIdentifier=g, injuryStatus="ir" if c == "oi" else None, gameTimeDecision=False)
+        ln, out, _ = from_dfo(dict(teamAbbreviation="VAN", players=[row("oi", "ir"), row("ev", "d1")]),
+                              {1: "Elias Pettersson", 2: "Elias Pettersson"}, {1: "F", 2: "D"})
+        self.assertEqual((ln["d"], out), ([[2]], {1: "ir"}))
+
+
+    def test_bilan(self):
+        team = lambda n: dict(name=n, abbr=n[:3].upper())
+        g = dict(id=9, day="2026-12-30", start="2026-12-31T00:00:00Z", live=False, home=team("Kings"), away=team("Leafs"), odds=dict(home=1.6),
+                 combos={"00": dict(home=.7, away=.3, over={"5.5": .6, "6.5": .5})},
+                 players=[dict(id=1, name="A", g=.3, a=.9, out=False), dict(id=2, name="B", g=.5, a=.1, out=False), dict(id=3, name="C", g=2, a=2, out=True)])
+        before, after = datetime(2026, 12, 30, 20, tzinfo=timezone.utc), datetime(2026, 12, 31, 8, tzinfo=timezone.utc)
+        b = bilan.update([], [g], [], {}, before)
+        b = bilan.update(b, [g], [], {}, before)  # deux passages : pas de doublon
+        self.assertEqual([c["key"] for c in b], ["home", "over5.5", 1, 1, 2])
+        g["combos"]["00"].update(home=.55, away=.45)
+        x = bilan.update(b, [g], [], {}, before)  # pronostic modifié avant le match
+        self.assertEqual([(c["old"], c["new"]) for c in bilan.changements(x)[9]], [("Victoire : Kings", "Match trop serré")])
+        self.assertEqual(len(bilan.changements(bilan.update(x, [g], [], {}, before))[9]), 1)
+        g["combos"]["00"].update(home=.2, away=.8)
+        b = bilan.update(b, [g], [], {}, after)  # match commencé : conseil figé
+        self.assertEqual(b[0]["key"], "home")
+        rows = [dict(playerId=1, goals=0, assists=1)] + [dict(playerId=50 + i, goals=0, assists=0) for i in range(35)]
+        end = dict(id=9, homewin=True, hg=2, ag=2, extra=True, hf=3, af=2)
+        b = bilan.update(b, [], [end], {9: rows}, after)
+        self.assertEqual([c["res"] for c in b], [1, 0, 1, 1, "annulé"])
+        r = bilan.resume(b)
+        self.assertEqual((r["types"][0]["gain"], r["types"][4]["n"], r["matches"]), (6.0, 0, 1))
+
+
+unittest.main() if __name__ == "__main__" else None
