@@ -58,7 +58,19 @@ td,th{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:m
 td input{width:76px;padding:0 8px}.pos{font-weight:600}.pos::before{content:"▲ "}
 .bar{display:block;height:7px;border-radius:0 4px 4px 0;margin-top:3px}.soft{background:var(--soft)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-@media(max-width:600px){table{font-size:14px}td input{width:64px}td,th{padding-right:6px}.crit{grid-template-columns:30px 1fr 112px 1fr}.crit .v{padding:3px 5px}.hist{height:140px}}
+.ice{position:relative;width:100%;max-width:540px;aspect-ratio:100/150;margin:14px auto 0}
+.ice svg{position:absolute;inset:0;width:100%;height:100%}
+.pl{position:absolute;transform:translate(-50%,-50%);width:31%;min-height:0;padding:0;border:0;background:none;text-align:center;line-height:1.2}
+.av{position:relative;display:grid;place-items:center;width:clamp(52px,15vw,74px);aspect-ratio:1;margin:auto;border-radius:50%;overflow:hidden;color:#fff;font:700 24px "Barlow Condensed",sans-serif;border:2px solid var(--bg)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pl b{display:inline-block;max-width:100%;margin-top:3px;padding:2px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.pl b small{font-size:13px;font-weight:400}.pl.na .av{filter:grayscale(1);opacity:.5}
+.link{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+dialog{width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto;padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+.fh{display:flex;align-items:center;gap:14px;padding:18px;color:#fff}.fh h2{margin:0}.fh .av{flex:none;margin:0;width:84px}.fh button{margin-left:auto;align-self:start;background:#0004;border-color:#fff8;flex:none}
+.fb{padding:4px 18px 22px}.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.nums div{background:var(--soft);border-radius:10px;padding:9px 11px;font-size:14px;color:var(--mut)}.nums b{display:block;color:var(--ink);font:700 25px/1.1 "Barlow Condensed",sans-serif}
+.fb td{padding-block:6px}.hit{font-weight:600}
+@media(max-width:600px){.ice{aspect-ratio:100/184}table{font-size:14px}td input{width:64px}td,th{padding-right:6px}.crit{grid-template-columns:30px 1fr 112px 1fr}.crit .v{padding:3px 5px}.hist{height:140px}}
 </style></head><body>
 <header class="band top"><div class="in"><h1>Analyse des matchs NHL</h1><div class="mut" id="stamp"></div>
 <div class="days" id="days"></div><button class="back" id="back">← Tous les matchs</button></div></header>
@@ -80,8 +92,8 @@ td input{width:76px;padding:0 8px}.pos{font-weight:600}.pos::before{content:"▲
 <section class="band" style="padding-top:0"><div class="in">
 <details open id="d-lines"><summary>Blessés et compositions</summary>
 <div class="cols"><label for="ga"><span id="gal"></span><select id="ga"></select></label><label for="gh"><span id="ghl"></span><select id="gh"></select></label></div>
-<p class="mut" style="margin-top:8px" id="gnote"></p><div class="cols" id="teams"></div>
-<p class="mut" style="margin-top:12px">Un astérisque signale un joueur indisponible ou remplacé. Les absences sont déjà comptées dans les conseils.</p></details>
+<p class="mut" style="margin-top:8px" id="gnote"></p><div class="tabs" id="forms"></div><p class="mut" id="icel"></p><div class="ice" id="glace"></div><div class="cols" id="teams" style="margin-top:20px"></div>
+<p class="mut" style="margin-top:12px">Les absences sont déjà comptées dans les conseils. Photos : NHL.</p></details>
 <details id="d-style"><summary>Forme et style de jeu</summary><div id="style"></div></details>
 <details id="d-players"><summary>Tous les joueurs : pointeurs, passeurs, buteurs</summary>
 <div class="tabs" id="ptabs"></div><div class="tabs" id="pteam"></div>
@@ -104,6 +116,7 @@ td input{width:76px;padding:0 8px}.pos{font-weight:600}.pos::before{content:"▲
 <p>Aucun outil ne garantit de gains, et rien ne prouve que celui-ci batte les bookmakers. Ne misez que ce que vous pouvez perdre. Réservé aux adultes. Aide gratuite et anonyme en France : Joueurs Info Service, 09&nbsp;74&nbsp;75&nbsp;13&nbsp;13.</p>
 <p class="mut">Sources : statistiques, calendrier, effectifs et cotes DraftKings publiés par la NHL ; buts attendus (xG) de MoneyPuck.com ; lignes, blessés et gardiens annoncés de DailyFaceoff.com. Outil indépendant, non affilié à la NHL.</p></div></section>
 </main>
+<dialog id="sheet" aria-labelledby="shn"></dialog>
 <script id="data" type="application/json">__DATA__</script>
 <script>{
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
@@ -115,7 +128,7 @@ const CR=[['pts10','Points pris, 10 derniers matchs',t=>t.pts10,P1,.15,1],['xgp'
 ['sf','Tirs par match',t=>t.sf,N1,2.5,1],['sa','Tirs concédés par match',t=>t.sa,N1,2.5,0],['pp','Avantage numérique',t=>t.pp,x=>pc(x,1),.04,1],['pk','Infériorité numérique',t=>t.pk,x=>pc(x,1),.04,1],
 ['place','Points pris : domicile / extérieur',t=>t.place,P1,.12,1],['gk','Buts encaissés par le gardien (moyenne = 100)',(t,i)=>t.goalies[i]&&t.goalies[i].factor*100,N1,3,0],['rest','Jours depuis le dernier match',t=>t.rest==null?null:Math.min(t.rest,3),x=>x>=3?'3 ou +':x==1?'1 (hier)':nf(x),1,1]];
 const TC={ANA:['#b8481a','#f3d9a0'],BOS:['#161616','#ffb81c'],BUF:['#003087','#ffb81c'],CGY:['#b3122a','#f1be48'],CAR:['#a80000','#e9e9e9'],CHI:['#a80d26','#111'],COL:['#6f263d','#8fb7dd'],CBJ:['#002654','#ce1126'],DAL:['#00583f','#c5c8c7'],DET:['#b30f22','#fff'],EDM:['#041e42','#ff6a1f'],FLA:['#7a1020','#d9b26a'],LAK:['#1c1c20','#b8bfc6'],MIN:['#154734','#e0c28a'],MTL:['#a01a28','#25408f'],NSH:['#0c2347','#ffb81c'],NJD:['#a50e1f','#111'],NYI:['#00477f','#f47d30'],NYR:['#0038a8','#e0263c'],OTT:['#1f1a17','#d3aa5e'],PHI:['#b8420f','#111'],PIT:['#1a1a1a','#fcb514'],SEA:['#04263b','#8fd8d8'],SJS:['#00616a','#ea7200'],STL:['#002f87','#fcb514'],TBL:['#00246b','#fff'],TOR:['#00205b','#fff'],UTA:['#1d5a80','#9fd2f2'],VAN:['#00305f','#1fa05a'],VGK:['#333f42','#c9a86a'],WSH:['#5c0f22','#fff'],WPG:['#0a2a55','#8fc0ea']};
-let S={day:null,id:null,g:{},open:{},tab:'point',team:'all',all:false,odds:{},off:[]};
+let S={day:null,id:null,g:{},open:{},form:'f0',tab:'point',team:'all',all:false,odds:{},off:[]};
 const mem=()=>{try{localStorage.setItem('nhl-analyse',JSON.stringify({odds:S.odds,off:S.off}))}catch{}};
 const day=s=>{const x=new Date(s+'T12:00:00');return x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
 const time=s=>new Date(s).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'});
@@ -149,9 +162,9 @@ function tips(g){
  const P=g.players.filter(x=>!x.out);
  for(const[t,fn,w]of[['Pointeur',x=>x.g+x.a,x=>`${x.g10+x.a10} points`],['Passeur',x=>x.a,x=>`${x.a10} passe${x.a10>1?'s':''}`],['Buteur',x=>x.g,x=>`${x.g10} but${x.g10>1?'s':''} et ${nf(x.s10,1)} tirs par match`]]){
   const q=P.map(x=>[x,1-Math.exp(-fn(x)*pn(x,m,g))]).sort((a,b)=>b[1]-a[1]);if(!q.length)continue;const[x,p]=q[0];
-  T.push({t,b:x.name,p,l:p>=.6?3:p>=.45?2:1,w:`${g[x.side].abbr}. ${w(x)} sur ses 10 derniers matchs${x.pp1?', 1re unité d’avantage numérique':''}. Ensuite : ${q.slice(1,3).map(z=>z[0].name+' ('+pc(z[1])+')').join(', ')}.`})}
+  T.push({t,id:x.id,b:x.name,p,l:p>=.6?3:p>=.45?2:1,w:`${g[x.side].abbr}. ${w(x)} sur ses 10 derniers matchs${x.pp1?', 1re unité d’avantage numérique':''}. Ensuite : ${q.slice(1,3).map(z=>z[0].name+' ('+pc(z[1])+')').join(', ')}.`})}
  return T}
-const card=(t,sub)=>`<div class="tip"><span>${sub?esc(sub):t.t}</span><b>${esc(t.b)}</b>${lvl(t.l)}<p>${t.l||t.t!='Résultat'?`<strong>${pc(t.p)}</strong> de chances, cote juste ${odd(t.p)}. `:''}${esc(t.w)}</p></div>`;
+const card=(t,sub)=>`<div class="tip"><span>${sub?esc(sub):t.t}</span><b>${t.id?link(t.id,t.b):esc(t.b)}</b>${lvl(t.l)}<p>${t.l||t.t!='Résultat'?`<strong>${pc(t.p)}</strong> de chances, cote juste ${odd(t.p)}. `:''}${esc(t.w)}</p></div>`;
 const good=(r,k)=>k=='defence'?33-r:r;
 const SK=[['pace','Rythme (tentatives de tir des deux équipes)'],['volume','Volume de tirs'],['quality','Qualité des occasions'],['attack','Danger offensif (xG)'],['defence','Solidité défensive (xG concédés)'],['hits','Jeu physique (mises en échec)']];
 const words=t=>{const r=k=>good(t.style[k].r,k),o=[];for(const[k,a,b]of[['pace','rythme élevé','rythme lent'],['attack','attaque dangereuse','attaque peu dangereuse'],['defence','défense solide','défense perméable'],['quality','cherche les occasions nettes','tire de loin ou sans danger'],['hits','jeu physique','peu de contacts']])r(k)<=8?o.push(a):r(k)>=25&&o.push(b);if(t.pen>=3.3)o.push('souvent pénalisée');return o};
@@ -164,8 +177,34 @@ function scenario(g,m){const H=g.home,A=g.away,o=[],F=fav(m),f=F.h?H:A,u=F.h?A:H
   if(x.rest==1&&y.rest!=1)o.push(`${x.name} a joué la veille, ce qui pèse sur l'énergie.`)}
  o.push(cap(open(m).startsWith('Buts')?`le total attendu est dans la moyenne (${nf(m.exp_total,1)} buts).`:`match ${open(m).toLowerCase()}, avec ${nf(m.exp_total,1)} buts attendus.`));return o.join(' ')}
 const INJ={ir:'liste des blessés',out:'forfait','retiré':'retiré de l’effectif officiel'};
-function teamBox(t){const li=(n,u)=>u.length?`<h3>${n}</h3>`+u.map(x=>`<div class="unit">${x.map(esc).join(' · ')}</div>`).join(''):'';
- return`<div><h3 class="big" style="font-size:25px">${esc(t.name)}</h3><p class="mut">Force offensive de l'alignement probable : ${pc(t.strength)} de son niveau habituel. ${t.fresh?'Lignes annoncées par DailyFaceoff.':'Lignes du dernier match.'}</p><h3>Absents</h3>${t.injured.map(i=>`<div class="unit"><b>${esc(i.name)}</b>${i.goalie?' (gardien)':i.gp?`, ${i.pts} pts en ${i.gp} matchs`:''}<br><small>${esc(INJ[i.why]||'indisponible')}</small></div>`).join('')||'<p>Aucun blessé signalé.</p>'}${t.doubt.length?`<p style="margin-top:10px"><b>Incertain${t.doubt.length>1?'s':''} :</b> ${t.doubt.map(esc).join(', ')}, décision avant le match.</p>`:''}${t.extra.length?`<p style="margin-top:10px">Remplaçant${t.extra.length>1?'s':''} probable${t.extra.length>1?'s':''} : ${t.extra.map(esc).join(', ')}.</p>`:''}${li('Lignes d’attaque',t.lines.f)}${li('Paires de défense',t.lines.d)}${li('Première unité d’avantage numérique',t.lines.pp)}</div>`}
+function teamBox(t){ return`<div><h3 class="big" style="font-size:25px">${esc(t.name)}</h3><p class="mut">Force offensive de l'alignement probable : ${pc(t.strength)} de son niveau habituel. ${t.fresh?'Lignes annoncées par DailyFaceoff.':'Lignes du dernier match.'}</p><h3>Absents</h3>${t.injured.map(i=>`<div class="unit">${link(i.id,i.name)}${i.goalie?' (gardien)':i.gp?`, ${i.pts} pts en ${i.gp} matchs`:''}<br><small>${esc(INJ[i.why]||'indisponible')}</small></div>`).join('')||'<p>Aucun blessé signalé.</p>'}${t.doubt.length?`<p style="margin-top:10px"><b>Incertain${t.doubt.length>1?'s':''} :</b> ${t.doubt.map(esc).join(', ')}, décision avant le match.</p>`:''}${t.extra.length?`<p style="margin-top:10px">Remplaçant${t.extra.length>1?'s':''} probable${t.extra.length>1?'s':''} : ${t.extra.map(esc).join(', ')}.</p>`:''}</div>`}
+const SH=D.sheets,mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),col=t=>(TC[t]||['#333'])[0];
+const face=(i,c)=>`<span class="av" style="background:${col(c.t)}">${c.num??esc(c.n[0])}<img src="${esc(c.ph||`https://assets.nhle.com/mugs/nhl/${D.season}/${c.t}/${i}.png`)}" alt="" loading="lazy" onload="this.parentNode.style.fontSize=0" onerror="this.remove()"></span>`;
+const link=(i,n)=>SH[i]?`<button class="link" data-p="${i}">${esc(n)}</button>`:esc(n);
+function compo(g){
+ const p=pick(g),A=g.away,H=g.home,n=Math.max(A.lines.f.length,H.lines.f.length),np=Math.max(A.lines.pp.length,H.lines.pp.length),T=[...Array(n).keys()].map(i=>['f'+i,'Formation '+(i+1)]).concat([...Array(np).keys()].map(i=>['p'+i,'Avantage num. '+(i+1)]));
+ if(!T.some(t=>t[0]==S.form))S.form='f0';
+ btns($('forms'),T,S.form,k=>{S.form=k;compo(G())});
+ const i=+S.form[1],pw=S.form[0]=='p';
+ const put=(id,x,y,t)=>{const c=SH[id];if(!c)return'';const na=t.absent.includes(id)&&c.pos!='G';return`<button class="pl ${na?'na':''}" data-p="${id}" style="left:${x}%;top:${y}%">${face(id,c)}<b>${c.num!=null?`<small>${c.num}</small> `:''}${esc(c.n.split(' ').slice(1).join(' ')||c.n)}${na?'<br><small>absent</small>':''}</b></button>`};
+ const side=(t,gi,top)=>{const Y=y=>top?y:100-y,go=t.goalies[gi];let r=go?put(go.id,50,Y(top?8:7),t):'';const row=(u,y,X)=>(u||[]).forEach((id,j)=>r+=put(id,X[j],Y(y),t));
+  if(pw){const u=t.lines.pp[i]||[],d=u.filter(x=>SH[x]&&SH[x].pos=='D'),f=u.filter(x=>!d.includes(x)),o=[...d,...f];row(o.slice(0,2),23,[27,73]);row(o.slice(2),39,o.length>4?[17,50,83]:[30,70])}
+  else{row(t.lines.d[i],23,[27,73]);const f=t.lines.f[i]||[];row(f,39,f.length>2?[17,50,83]:[30,70])}return r};
+ const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none"/>`;
+ $('glace').innerHTML=`<svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="148" rx="17" fill="var(--soft)" stroke="var(--mut)" stroke-width=".7"/><g stroke="var(--home)" stroke-opacity=".45" stroke-width=".5">${c(24,31,9)+c(76,31,9)+c(24,119,9)+c(76,119,9)}<path d="M4 11H96M4 139H96"/><path d="M1 75H99" stroke-width="1.1"/></g><g stroke="var(--away)" stroke-opacity=".45" stroke-width="1.1"><path d="M1 48H99M1 102H99"/>${c(50,75,10)}</g></svg>${side(A,p[1],true)}${side(H,p[0],false)}`;
+ $('icel').innerHTML=`En haut : <b>${esc(A.name)}</b>. En bas : <b>${esc(H.name)}</b>. Touchez un joueur pour voir sa fiche.${[A,H].some(t=>pw?(t.lines.pp[i]||[]).length<5:(t.lines.f[i]||[]).length<3||i<3&&(t.lines.d[i]||[]).length<2)?' Place vide : joueur retiré de l’effectif ou remplaçant pas encore annoncé.':''}${!pw&&(i>2)?' Il n’y a que trois paires de défenseurs.':''}`}
+function sheet(id){
+ const c=SH[id],g=G(),q=g&&g.players.find(x=>x.id==id);if(!c)return;const go=c.pos=='G',s=c.s,PO={C:'centre',L:'ailier gauche',R:'ailier droit',D:'défenseur',G:'gardien'},n=(v,t)=>`<div><b>${v}</b>${t}</div>`;
+ const cell=r=>`<td>${r[0].slice(3)}/${r[0].slice(0,2)}</td><td>${r[2]?'reçoit':'chez'} ${esc(r[1])}<br><small>${r[5]=='V'?'Victoire':'Défaite'} ${r[3]}-${r[4]}</small></td>`;
+ let nums,head,body,sum;
+ if(go){const sv=s[3]?1-s[4]/s[3]:null;nums=n(s[0],'matchs')+n(s[2],'victoires')+n(sv==null?'–':pc(sv,1),'arrêts')+n(s[1],'départs')+n(s[0]?nf(s[4]/s[0],2):'–','buts encaissés par match')+n(s[0]?nf(s[3]/s[0],1):'–','tirs reçus par match');
+  head='<th>Arrêts</th><th>%</th><th>Buts</th>';body=c.log.map(r=>`<tr>${cell(r)}<td>${r[6]-r[7]}/${r[6]}</td><td>${r[6]?pc(1-r[7]/r[6]):'–'}</td><td>${r[7]}</td></tr>`).join('');const a=c.log.reduce((x,r)=>[x[0]+r[6],x[1]+r[7]],[0,0]);sum=a[0]?`${pc(1-a[1]/a[0],1)} d'arrêts sur ses ${c.log.length} derniers matchs.`:''}
+ else{nums=n(s[0],'matchs')+n(s[1],'buts')+n(s[2],'passes')+n(s[1]+s[2],'points')+n(mmss(s[5]),'temps de jeu moyen')+n(s[0]?nf(s[3]/s[0],1):'–','tirs par match')+n(s[3]?pc(s[1]/s[3],1):'–','tirs convertis')+n(s[4],'points en avantage num.')+n(s[0]?nf((s[1]+s[2])/s[0],2):'–','point par match');
+  head='<th>Temps</th><th>Buts</th><th>Passes</th><th>Tirs</th>';const h=v=>`<td class="${v?'hit':'mut'}">${v}</td>`;body=c.log.map(r=>`<tr>${cell(r)}<td>${mmss(r[6])}</td>${h(r[7])}${h(r[8])}<td>${r[9]}</td></tr>`).join('');
+  const L=c.log,k=f=>L.filter(f).length;sum=L.length?`Sur ses ${L.length} derniers matchs joués : a marqué dans ${k(r=>r[7])}, fait une passe décisive dans ${k(r=>r[8])}, au moins un point dans ${k(r=>r[7]+r[8])}.`:''}
+ let ch='';if(q&&!q.out){const f=pn(q,C(g),g),P=v=>pc(1-Math.exp(-v*f));ch=`<h3>Ses chances pour ${esc(g.away.abbr)} – ${esc(g.home.abbr)}</h3><div class="nums">${n(P(q.g+q.a),'au moins un point')+n(P(q.a),'au moins une passe')+n(P(q.g),'au moins un but')}</div>`}
+ $('sheet').innerHTML=`<div class="fh" style="background:${col(c.t)}">${face(id,c)}<div><h2 id="shn">${esc(c.n)}</h2>${esc(g&&g.home.abbr==c.t?g.home.name:g&&g.away.abbr==c.t?g.away.name:c.t)}${PO[c.pos]?', '+PO[c.pos]:''}${c.num!=null?', n° '+c.num:''}</div><button id="shx">Fermer</button></div><div class="fb">${ch}<h3>Saison en cours</h3>${s[0]?`<div class="nums">${nums}</div><h3>Derniers matchs</h3><p>${sum}</p><table><thead><tr><th>Date</th><th>Match</th>${head}</tr></thead><tbody>${body}</tbody></table>`:'<p>Aucun match joué cette saison en NHL.</p>'}</div>`;
+ $('shx').onclick=()=>$('sheet').close();if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
 function home(){
  const days=[...new Set(D.games.map(g=>g.day))],L=D.games.filter(x=>x.day==S.day);
  $('home').hidden=$('track').hidden=false;$('match').hidden=true;$('back').hidden=true;$('days').hidden=false;
@@ -180,7 +219,7 @@ function draw(){
  $('tips').innerHTML=tips(g).map(t=>card(t)).join('');
  $('chbox').hidden=!g.changes.length;$('changes').innerHTML=g.changes.slice().reverse().map(c=>`<li><b>${esc(c.t)}</b> : ${esc(c.old)} → <b>${esc(c.new)}</b> <small>${new Date(c.at).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}</small></li>`).join('');
  $('factbox').hidden=!g.facts.length;$('facts').innerHTML=g.facts.map(x=>`<li>${esc(x)}</li>`).join('');
- $('scen').textContent=scenario(g,m);$('teams').innerHTML=teamBox(A)+teamBox(H);
+ $('scen').textContent=scenario(g,m);$('teams').innerHTML=teamBox(A)+teamBox(H);compo(g);
  $('style').innerHTML='<div class="cols">'+[[A,'away'],[H,'home']].map(([t,k])=>`<div><h3>${esc(t.name)}</h3><p>${t.rec} (victoires, défaites, défaites en prolongation). 5 derniers matchs, du plus ancien au plus récent : <b>${t.form.join(' ')}</b>.</p><p>Style : ${words(t).join(', ')||'équilibré, sans trait dominant'}.</p>${SK.map(([q,n])=>{const x=good(t.style[q].r,q);return`<div class="rank"><b>${n} : ${x==1?'1er':x+'e'} sur 32</b><span class="bar" style="grid-column:1/-1;width:${(33-x)/32*100}%;background:var(--${k})"></span></div>`}).join('')}</div>`).join('')+'</div><p class="mut">Rangs parmi les 32 équipes cette saison ; barre pleine = premier rang.</p>';
  rink(g,m);
  let n=[0,0],tot=0;const cr=CR.map(([k,t,v,fm,gap,up])=>{const h=v(H,p[0]),a=v(A,p[1]);let w='';if(h!=null&&a!=null&&Math.abs(h-a)>=gap-1e-9)w=(h>a)==!!up?'h':'a';const off=S.off.includes(k);if(!off){tot++;if(w)n[w=='h'?0:1]++}
@@ -197,7 +236,7 @@ function draw(){
  const K={goal:['Buteur',x=>x.g,x=>`${x.g10} but${x.g10>1?'s':''}, ${nf(x.s10,1)} tirs/match`],assist:['Passeur',x=>x.a,x=>`${x.a10} passe${x.a10>1?'s':''}, ${nf(x.toi)} min/match`],point:['Pointeur',x=>x.g+x.a,x=>`${x.g10+x.a10} pts (${x.g10} B, ${x.a10} P)`]};
  btns($('ptabs'),Object.entries(K).map(([k,v])=>[k,v[0]]),S.tab,k=>{S.tab=k;draw()});btns($('pteam'),[['all','Les deux équipes'],['away',esc(A.name)],['home',esc(H.name)]],S.team,k=>{S.team=k;draw()});
  const c0=g.combos['00'],sc={home:m.lh/c0.lh,away:m.la/c0.la},pl=g.players.filter(x=>S.team=='all'||x.side==S.team).map(x=>({...x,p:1-Math.exp(-K[S.tab][1](x)*sc[x.side])})).sort((a,b)=>a.out-b.out||b.p-a.p),n0=S.all?pl.length:10;
- $('players').innerHTML=pl.slice(0,n0).map(x=>`<tr class="${x.out?'off':''}"><td><span class="dot" style="background:var(--${x.side})"></span><b>${esc(x.name)}</b><br><small>${esc(g[x.side].abbr)}, ${x.pos=='D'?'défenseur':'attaquant'}, ${x.sg} B ${x.sa} P en ${x.gp} matchs${x.out?'<br><b>Pas dans l’alignement probable</b>':''}</small></td><td style="width:24%">${pc(x.p)}<span class="bar" style="width:${x.p*100}%;background:var(--${x.side})"></span></td><td>${odd(x.p)}</td><td>${K[S.tab][2](x)}</td></tr>`).join('');
+ $('players').innerHTML=pl.slice(0,n0).map(x=>`<tr class="${x.out?'off':''}"><td><span class="dot" style="background:var(--${x.side})"></span>${link(x.id,x.name)}<br><small>${esc(g[x.side].abbr)}, ${x.pos=='D'?'défenseur':'attaquant'}, ${x.sg} B ${x.sa} P en ${x.gp} matchs${x.out?'<br><b>Pas dans l’alignement probable</b>':''}</small></td><td style="width:24%">${pc(x.p)}<span class="bar" style="width:${x.p*100}%;background:var(--${x.side})"></span></td><td>${odd(x.p)}</td><td>${K[S.tab][2](x)}</td></tr>`).join('');
  $('more').textContent=S.all?'Réduire la liste':`Voir les ${pl.length} joueurs`;
  const od=k=>S.odds[g.id+k]??g.odds[k]??'',ho=Object.keys(g.odds).length;
  $('onote').textContent=ho?`Cotes préremplies : DraftKings (États-Unis), relevées ${new Date(D.odds_at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. Elles bougent : remplacez-les par celles de votre site.`:'Pas encore de cote publiée pour ce match : saisissez celles de votre site.';
@@ -218,6 +257,7 @@ function start(s){try{Object.assign(S,JSON.parse(localStorage.getItem('nhl-analy
  if(!D.games.length){$('title').textContent='Aucun match prévu dans les prochains jours';return}
  $('list').onclick=e=>{const b=e.target.closest('.poster');if(b)location.hash='match-'+b.dataset.id};$('back').onclick=()=>{location.hash='matchs'};
  for(const d of document.querySelectorAll('details')){if(d.id in S.open)d.open=S.open[d.id];d.ontoggle=()=>{S.open[d.id]=d.open}}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-p].pl,[data-p].link');if(b)sheet(+b.dataset.p);else if(e.target==$('sheet'))$('sheet').close()});addEventListener('hashchange',()=>$('sheet').open&&$('sheet').close());
  $('crit').onchange=e=>{const k=e.target.id.slice(2);S.off=e.target.checked?S.off.filter(x=>x!=k):[...S.off,k];mem();draw();$('c-'+k).focus()};
  for(const[i,k]of[['gh',0],['ga',1]])$(i).onchange=e=>{const p=[...pick(G())];p[k]=+e.target.value;S.g[S.id]=p;draw()};
  $('more').onclick=()=>{S.all=!S.all;draw()};

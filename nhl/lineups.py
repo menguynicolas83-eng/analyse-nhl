@@ -110,13 +110,18 @@ def find(name, people):
     return same[0] if len(same) == 1 else None
 
 
+SIDE = {"lw": 0, "ld": 0, "c": 1, "rw": 2, "rd": 2}  # ordre gauche, centre, droite
+
+
 def from_dfo(combos, people, squad, warn=print):
     """Lignes du jour, absents et incertains à partir d'une page DailyFaceoff.
 
     squad sert à séparer les homonymes (deux Elias Pettersson à Vancouver).
     """
     unit, out, doubt = defaultdict(list), {}, []
-    rows = sorted(combos["players"], key=lambda p: ("ev", "pp", "oi").index(p["categoryIdentifier"]) if p["categoryIdentifier"] in ("ev", "pp", "oi") else 3)
+    order = {"ev": 0, "pp": 1, "oi": 2}
+    rows = sorted(combos["players"], key=lambda p: (order.get(p["categoryIdentifier"], 3), p["groupIdentifier"],
+                                                     SIDE.get(p.get("positionIdentifier"), 1)))
     for p in rows:
         cat, grp = p["categoryIdentifier"], p["groupIdentifier"]
         if cat not in ("ev", "pp", "oi"):
@@ -148,7 +153,7 @@ def from_dfo(combos, people, squad, warn=print):
             if (p["gameTimeDecision"] or p["injuryStatus"]) and i not in doubt:
                 doubt.append(i)
     ln = dict(f=[unit[k] for k in ("f1", "f2", "f3", "f4") if unit[k]], d=[unit[k] for k in ("d1", "d2", "d3") if unit[k]],
-              pp=[unit["pp1"]] if unit["pp1"] else [])
+              pp=[unit[k] for k in ("pp1", "pp2") if unit[k]])
     return ln, {i: v for i, v in out.items() if i not in sum(ln["f"] + ln["d"], [])}, doubt
 
 

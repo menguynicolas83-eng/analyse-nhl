@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from . import backtest, bilan, facts, fetch, lineups
+from . import backtest, bilan, facts, fetch, fiches, lineups
 from .model import State, d
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -199,11 +199,11 @@ def build():
             full = {p["id"]: f"{p['firstName']['default']} {p['lastName']['default']}" for v in rosters[ab].values() for p in v}
             team[k], new[k] = lineups.project(ice[ab][0], squad[k], {i for i in squad[k] if away(i)}, seen)
             ratio[k] = strength.ratio(ab, [(i, squad[k][i]) for i in team[k]])
-            ln = {q: [[full.get(i, "?") + ("*" if i not in team[k] else "") for i in u] for u in v] for q, v in ice[ab][1].items()}
-            out_ = [dict(name=known[ab].get(i, i), why=v, goalie=any(i == p["id"] for p in rosters[ab]["goalies"]), gp=len(log.get(i, [])),
+            ln = ice[ab][1]
+            out_ = [dict(id=i if isinstance(i, int) else None, name=known[ab].get(i, i), why=v, goalie=any(i == p["id"] for p in rosters[ab]["goalies"]), gp=len(log.get(i, [])),
                          pts=sum(z["goals"] + z["assists"] for z in log.get(i, [])))
                     for i, v in (dl[1] if dl else {}).items()]
-            rec[k] = dict(lines=ln, fresh=fresh, doubt=[full[i] for i in (dl[2] if dl else [])], gstatus=status if told else None, injured=sorted(out_, key=lambda z: -z["pts"]), extra=[full[i] for i in new[k]], strength=ratio[k],
+            rec[k] = dict(lines=ln, absent=[i for i in sum(ln["f"] + ln["d"] + ln["pp"], []) if i not in team[k]], fresh=fresh, doubt=[full[i] for i in (dl[2] if dl else [])], gstatus=status if told else None, injured=sorted(out_, key=lambda z: -z["pts"]), extra=[full[i] for i in new[k]], strength=ratio[k],
                           style=style[ab], pen=sum(x["pk"][1] for x in hist[ab]) / len(hist[ab]),
                           abbr=ab, name=t["commonName"]["default"], city=t["placeName"]["default"],
                           rest=(d(day) - st.last[ab]).days if ab in st.last else None,
@@ -239,7 +239,7 @@ def build():
                         name=f"{p['firstName']['default']} {p['lastName']['default']}", side=k, pos=pos,
                         g=g_ * c, a=a_ * c, gp=len(L), sg=s("goals", L), sa=s("assists", L), pp=s("ppPoints", L),
                         g10=s("goals", L[-10:]), a10=s("assists", L[-10:]), s10=s("shots", L[-10:]) / len(L[-10:]),
-                        toi=s("timeOnIcePerGame", L[-10:]) / len(L[-10:]) / 60, out=p["id"] not in team[k], pp1=p["id"] in sum(ice[t][1]["pp"], [])))
+                        toi=s("timeOnIcePerGame", L[-10:]) / len(L[-10:]) / 60, out=p["id"] not in team[k], pp1=p["id"] in sum(ice[t][1]["pp"][:1], [])))
         out.append(dict(id=x["id"], day=day, start=x["startTimeUTC"], live=x["gameState"] in ("LIVE", "CRIT"),
                         home=rec["home"], away=rec["away"], combos=combos, players=players, facts=facts.best(notes), odds=odds.get(x["id"], {})))
         # pour les journées suivantes : ces équipes auront joué ce jour-là
@@ -247,9 +247,10 @@ def build():
             st.last[t] = d(day)
             if gl[k]:
                 starts[t].append(gl[k][0]["id"])
+    sheets = fiches.build(games, skaters, rosters, known, cur)
     ev = backtest.evaluate(games)
     pe = backtest.evaluate_players(games, skaters)
-    data = rnd(dict(updated=now.isoformat(timespec="minutes"), odds_at=odds_at, last=games[-1]["date"], games=out,
+    data = rnd(dict(updated=now.isoformat(timespec="minutes"), odds_at=odds_at, last=games[-1]["date"], games=out, season=cur, sheets=sheets,
                     test=dict(team=ev, players=pe, goalie=goalie_guess_rate(games, cur), history=len(games))))
     book = bilan.update(json.loads(BOOK.read_text()) if BOOK.exists() else [], data["games"], games, skaters, now)
     BOOK.write_text("[\n" + ",\n".join(json.dumps(c, ensure_ascii=False) for c in book) + "\n]\n")

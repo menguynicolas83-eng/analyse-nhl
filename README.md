@@ -5,6 +5,7 @@
 
 - `nhl/fetch.py` : NHL, MoneyPuck (xG, usage non commercial, source à citer), DailyFaceoff (lignes, blessés, gardiens)
 - `nhl/model.py` : modèle de buts, gardiens, joueurs ; `nhl/lineups.py` : compositions et styles
+- `nhl/fiches.py` : fiches des joueurs (saison, 10 derniers matchs) ; photos chargées depuis la NHL
 - `nhl/facts.py` : faits marquants ; `nhl/backtest.py` : test sur le passé ; `web/template.html` : interface
 - `nhl/bilan.py` : bilan des conseils, conservé dans `bilan.json` (à ne jamais perdre)
 - Chaque été, ajouter la nouvelle saison à `SEASONS` dans `nhl/build.py`

@@ -1,6 +1,6 @@
 import random, unittest
 from datetime import datetime, timezone
-from nhl import bilan
+from nhl import bilan, fiches
 from nhl.facts import player_facts
 from nhl.lineups import find, from_dfo, lines, project
 from nhl.model import State, Players, markets, at_least_one
@@ -112,6 +112,16 @@ class T(unittest.TestCase):
         row = dict(name="Nikita Kucherov", categoryIdentifier="ev", groupIdentifier="f1", injuryStatus=None, gameTimeDecision=False)
         ln, out, _ = from_dfo(dict(teamAbbreviation="TBL", players=[row]), {1: "Nikita Kucherov", 2: "Brayden Point"}, {2: "F"})
         self.assertEqual((ln["f"], out), ([], {1: "retiré"}))
+
+
+    def test_player_sheet(self):
+        g = dict(id=1, season=1, type=2, date="2026-12-29", home="AAA", away="BBB", hf=3, af=2, homewin=True, hgoalie=9, agoalie=8, goalies=[(9, 2, 30), (8, 3, 25)])
+        rows = {1: [dict(playerId=5, teamAbbrev="BBB", positionCode="C", goals=1, assists=2, shots=4, ppPoints=1, timeOnIcePerGame=1201.0)]}
+        ro = dict(BBB=dict(forwards=[dict(id=5, sweaterNumber=7, positionCode="C")], defensemen=[], goalies=[dict(id=8, sweaterNumber=30, positionCode="G")]))
+        f = fiches.build([g], rows, ro, dict(BBB={5: "X Y", 8: "Z W"}), 1)
+        self.assertEqual(f[5]["s"], [1, 1, 2, 4, 1, 1201])
+        self.assertEqual(f[5]["log"], [["12-29", "AAA", 0, 2, 3, "P", 1201, 1, 2, 4]])
+        self.assertEqual((f[8]["s"], f[8]["log"][0][6:]), ([1, 1, 0, 25, 3], [25, 3]))
 
 
 unittest.main() if __name__ == "__main__" else None
