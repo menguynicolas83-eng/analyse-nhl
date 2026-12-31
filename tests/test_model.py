@@ -88,7 +88,7 @@ class T(unittest.TestCase):
         team = lambda n: dict(name=n, abbr=n[:3].upper())
         g = dict(id=9, day="2026-12-30", start="2026-12-31T00:00:00Z", live=False, home=team("Kings"), away=team("Leafs"), odds=dict(home=1.6),
                  combos={"00": dict(home=.7, away=.3, over={"5.5": .6, "6.5": .5})},
-                 players=[dict(id=1, name="A", g=.3, a=.9, out=False), dict(id=2, name="B", g=.5, a=.1, out=False), dict(id=3, name="C", g=2, a=2, out=True)])
+                 players=[dict(id=1, name="A", g=.3, a=.9, out=False, streak=[0, 0, 0]), dict(id=2, name="B", g=.5, a=.1, out=False, streak=[0, 0, 0]), dict(id=3, name="C", g=2, a=2, out=True, streak=[9, 9, 9])])
         before, after = datetime(2026, 12, 30, 20, tzinfo=timezone.utc), datetime(2026, 12, 31, 8, tzinfo=timezone.utc)
         b = bilan.update([], [g], [], {}, before)
         b = bilan.update(b, [g], [], {}, before)  # deux passages : pas de doublon
@@ -122,6 +122,19 @@ class T(unittest.TestCase):
         self.assertEqual(f[5]["s"], [1, 1, 2, 4, 1, 1201])
         self.assertEqual(f[5]["log"], [["12-29", "AAA", 0, 2, 3, "P", 1201, 1, 2, 4]])
         self.assertEqual((f[8]["s"], f[8]["log"][0][6:]), ([1, 1, 0, 25, 3], [25, 3]))
+
+
+    def test_value(self):
+        r = lambda g, a: dict(goals=g, assists=a)
+        self.assertEqual(bilan.series([r(0, 0), r(1, 0), r(0, 1), r(0, 2)]), [3, 2, 0])
+        self.assertEqual(bilan.series([]), [0, 0, 0])
+        x = dict(id=1, name="A B", g=.1, a=.4, streak=[6, 6, 0])
+        v = bilan.value([x], {})
+        self.assertEqual((v["k"], v["b"], v["key"]), ("Passeur", "A B, passe décisive", 1))
+        self.assertEqual(bilan.value([x], {"Passeur": 1})["k"], "Pointeur")
+        self.assertIsNone(bilan.value([dict(x, streak=[4, 3, 2])], {}))
+        self.assertEqual(bilan.juger(v, {}, [dict(playerId=1, goals=2, assists=0)]), 0)
+        self.assertEqual(bilan.juger(v, {}, [dict(playerId=1, goals=0, assists=1)]), 1)
 
 
 unittest.main() if __name__ == "__main__" else None

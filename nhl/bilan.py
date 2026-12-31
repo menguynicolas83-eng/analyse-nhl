@@ -6,7 +6,34 @@ import json, math
 from collections import defaultdict
 from datetime import date, datetime
 
-TYPES = ["Résultat", "Over / under", "Pointeur", "Passeur", "Buteur"]
+TYPES = ["Résultat", "Over / under", "Pointeur", "Passeur", "Buteur", "Value fun"]
+# « Value fun » : joueur en série, absent des autres conseils, avec une belle cote (chances de 20 à 50 %)
+SERIE = [("Pointeur", 5, "au moins un point", lambda x: x["g"] + x["a"]), ("Passeur", 4, "passe décisive", lambda x: x["a"]),
+         ("Buteur", 3, "but", lambda x: x["g"])]
+
+
+def series(rows):
+    """Matchs de suite, jusqu'au dernier, avec : point, passe, but. rows : du plus ancien au plus récent."""
+    out = []
+    for f in (lambda r: r["goals"] + r["assists"], lambda r: r["assists"], lambda r: r["goals"]):
+        n = 0
+        for r in reversed(rows):
+            if not f(r):
+                break
+            n += 1
+        out.append(n)
+    return out
+
+
+def value(players, taken):
+    """Série la plus improbable (chances ** longueur) ; taken : {type: joueur déjà conseillé}."""
+    best = None
+    for j, (t, least, what, f) in enumerate(SERIE):
+        for x in players:
+            n, p = x["streak"][j], 1 - math.exp(-f(x))
+            if n >= least and 0.2 <= p <= 0.5 and taken.get(t) != x["id"] and (best is None or p ** n < best[0]):
+                best = (p ** n, dict(t="Value fun", k=t, b=f"{x['name']}, {what}", key=x["id"], p=p, l=1))
+    return best and best[1]
 
 
 def conseils(g):
@@ -31,6 +58,9 @@ def conseils(g):
             x = max(players, key=f)
             p = 1 - math.exp(-f(x))
             out.append(dict(t=t, b=x["name"], key=x["id"], p=p, l=3 if p >= 0.6 else 2 if p >= 0.45 else 1))
+    v = value(players, {c["t"]: c["key"] for c in out})
+    if v:
+        out.append(v)
     for c in out:
         c.update(id=g["id"], day=g["day"], m=f"{g['away']['abbr']} – {g['home']['abbr']}", p=round(c["p"], 4), res=None)
         o = g["odds"].get(c["key"]) if isinstance(c["key"], str) else None
@@ -49,7 +79,7 @@ def juger(c, g, rows):
     r = next((r for r in rows if r["playerId"] == c["key"]), None)
     if r is None:
         return "annulé"
-    return int({"Pointeur": r["goals"] + r["assists"], "Passeur": r["assists"], "Buteur": r["goals"]}[c["t"]] > 0)
+    return int({"Pointeur": r["goals"] + r["assists"], "Passeur": r["assists"], "Buteur": r["goals"]}[c.get("k", c["t"])] > 0)
 
 
 def update(book, shown, games, skaters, now):
@@ -66,7 +96,9 @@ def update(book, shown, games, skaters, now):
         now_ = {c["t"]: c for c in new}
         for t in TYPES if old[i] else ():
             a, b = old[i].get(t), now_.get(t)
-            if (a and a["key"]) != (b and b["key"]):
+            if t == "Value fun" and not a:
+                continue  # un bonus qui apparaît n'est pas un conseil modifié
+            if (a and (a["key"], a.get("k"))) != (b and (b["key"], b.get("k"))):
                 none = "Match trop serré" if t == "Résultat" else "aucun conseil"
                 log = log + [dict(t=t, old=a["b"] if a else none, new=b["b"] if b else none, at=now.isoformat(timespec="minutes"))]
         if log:
@@ -97,7 +129,7 @@ def resume(book):
         return dict(name=name, n=len(x), ok=sum(c["res"] for c in x), exp=round(sum(c["p"] for c in x) / len(x), 4) if x else None,
                     bets=len(o), gain=round(sum(10 * (c["odd"] - 1) if c["res"] else -10 for c in o), 2))
     return dict(types=[line(t, [c for c in done if c["t"] == t]) for t in TYPES],
-                levels=[line(n, [c for c in done if c["l"] == l]) for l, n in ((3, "Solide"), (2, "Moyen"), (1, "Risqué"))],
+                levels=[line(n, [c for c in done if c["l"] == l and c["t"] != "Value fun"]) for l, n in ((3, "Solide"), (2, "Moyen"), (1, "Risqué"))],
                 matches=len({c["id"] for c in done}), waiting=len({c["id"] for c in book if c["res"] is None}),
                 since=min((c["day"] for c in book), default=None),
                 last=[{k: c.get(k) for k in ("day", "m", "t", "b", "p", "l", "res", "score", "odd")} for c in done[::-1][:60]])
