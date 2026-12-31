@@ -137,4 +137,10 @@ class T(unittest.TestCase):
         self.assertEqual(bilan.juger(v, {}, [dict(playerId=1, goals=0, assists=1)]), 1)
 
 
+    def test_defender_listed_as_forward(self):
+        row = dict(name="Victor Hedman", categoryIdentifier="ev", groupIdentifier="f2", injuryStatus=None, gameTimeDecision=False)
+        ln, out, _ = from_dfo(dict(teamAbbreviation="TBL", players=[row]), {1: "Victor Hedman", 2: "Brayden Point"}, {1: "D", 2: "F"})
+        self.assertEqual((ln["f"], out), ([[1]], {}))
+
+
 unittest.main() if __name__ == "__main__" else None
