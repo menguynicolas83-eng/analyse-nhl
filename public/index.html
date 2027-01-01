@@ -3,7 +3,7 @@
 <title>Analyse des matchs NHL</title>
 <meta name="claude:search" content="Outil d'analyse des matchs de hockey NHL en français. On clique sur l'affiche d'un match pour voir les conseils (résultat, over/under, pointeur, passeur, buteur), les faits marquants, les blessés, les lignes, le style de jeu, et comparer une cote à la cote juste. Une patinoire dessinée montre les chances de chaque équipe. Pronostics hockey, statistiques, probabilités.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1226);--ink:light-dark(#0d1730,#eef2ff);--mut:light-dark(#525c74,#a9b4d0);--line:light-dark(#d5dbe8,#2a3659);--soft:light-dark(#f1f4fa,#141e3c);
 --top:light-dark(#0b2a7f,#0a1c55);--home:light-dark(#c8102e,#ff5f73);--away:light-dark(#1d4fd7,#6f97ff);--hs:light-dark(#fbe3e6,#40172a);--as:light-dark(#e0e8fd,#17275a)}
@@ -15,6 +15,7 @@ h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px;margin-bottom:6px}h3{font-si
 p{margin:0 0 12px;max-width:68ch}small,.mut{color:var(--mut);font-size:14px}
 .band{padding:28px max(5vw,16px)}.in{max-width:1180px;margin:auto}
 .top{background:var(--top);color:#fff;padding-block:22px 16px}.top .mut{color:#cdd8ff}
+.brand{--logo:light-dark(#0a0f1c,#fff);--plus:light-dark(#1247e6,#6f95ff);background:var(--bg);padding:12px max(5vw,16px)}.brand .in{display:flex;align-items:center;gap:9px;font:800 30px/1 Archivo,Arial,sans-serif;letter-spacing:-1.3px;color:var(--logo)}.brand b{font-weight:800;color:var(--plus)}.brand .st{stroke:var(--logo)}.brand .pl2{stroke:var(--plus)}
 .scroll{overflow-x:auto}
 button,select,input{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--away);outline-offset:2px}
@@ -72,6 +73,7 @@ dialog{width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto;padding:
 .fb td{padding-block:6px}.hit{font-weight:600}
 @media(max-width:600px){.ice{aspect-ratio:100/184}table{font-size:14px}td input{width:64px}td,th{padding-right:6px}.crit{grid-template-columns:30px 1fr 112px 1fr}.crit .v{padding:3px 5px}.hist{height:140px}}
 </style></head><body>
+<div class="brand"><div class="in" role="img" aria-label="Slapstat+"><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true" fill="none"><path class="st" d="M104 6L62 90Q57 100 46 100H10" stroke-width="18" stroke-linejoin="round"/><path class="pl2" d="M36 22V70M12 46H60" stroke-width="15"/></svg><span aria-hidden="true">slapstat<b>+</b></span></div></div>
 <header class="band top"><div class="in"><h1>Analyse des matchs NHL</h1><div class="mut" id="stamp"></div>
 <div class="days" id="days"></div><button class="back" id="back">← Tous les matchs</button></div></header>
 <main>
