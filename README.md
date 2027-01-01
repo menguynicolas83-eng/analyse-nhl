@@ -1,4 +1,4 @@
-# Analyse des matchs NHL
+# Slapstat+ : analyse des matchs NHL
 
 `python3 -m nhl.build` télécharge les données et écrit `public/index.html` (Python 3.11+, aucune dépendance).
 `python3 -m unittest tests.test_model` lance les tests.
