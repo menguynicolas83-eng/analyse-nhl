@@ -179,14 +179,16 @@ class State:
 class Players:
     """Taux de buts et de passes par match, ramenés vers la moyenne du poste."""
     HALF, K_SHOTS, K_GP, K_SH = 80.0, 4.0, 5.0, 80.0
-    TOI_HALF, TOI_POW, TOI_MIN = 5.0, 1.25, 8.0  # temps de jeu récent comparé à l'habituel (réglé sur 2023-2025)
+    RECENT, LEAST = 5.0, 8.0
+    # effet sur les buts et les passes de : temps de jeu, hausse du power play, part du power play, tirs (réglé sur 2023-2025)
+    ROLE = ((-.043, .726, .317, .249, .257), (-.020, .895, .596, .111, .096))
 
     def __init__(self, **k):
         for n, x in k.items():
             setattr(self, n, x)
         self.decay = 0.5 ** (1 / self.HALF)
         self.v = defaultdict(lambda: dict(n=0.0, g=0.0, a=0.0, s=0.0))
-        self.toi = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])  # récent, son poids, habituel, son poids
+        self.use = {}  # joueur -> (moyennes récentes, moyennes habituelles) : [temps hors power play, part du power play, tirs, poids]
         self.lg = {p: dict(n=500.0, g=n[0] * 500, a=n[1] * 500, s=n[2] * 500)
                    for p, n in dict(F=(.21, .29, 1.75), D=(.07, .28, 1.3)).items()}
 
@@ -197,20 +199,29 @@ class Players:
         ast = (v["a"] + self.K_GP * L["a"] / L["n"]) / (v["n"] + self.K_GP)
         return shots * sh, ast
 
-    def usage(self, pid):
-        """Plus ou moins de temps de jeu que d'habitude ces derniers matchs : 1 = comme d'habitude."""
-        r, rn, l, ln = self.toi[pid] if pid in self.toi else (0, 0, 0, 0)
-        return min(2.0, max(.5, (r / rn) / (l / ln))) ** self.TOI_POW if ln > self.TOI_MIN and l else 1.0
+    def role(self, pid):
+        """Rôle récent et habituel : ([temps hors power play, part du power play, tirs], [idem]), ou None si trop peu de matchs."""
+        r, l = self.use.get(pid, (None, None))
+        return ([x / r[3] for x in r[:3]], [x / l[3] for x in l[:3]]) if l and l[3] >= self.LEAST and l[0] else None
 
     def now(self, pid, pos):
-        """Taux du prochain match. rates() seul sert à la force de l'équipe, réglée sans le temps de jeu."""
-        u = self.usage(pid)
-        return tuple(x * u for x in self.rates(pid, pos))
+        """Taux du prochain match, selon le rôle récent. rates() seul sert à la force de l'équipe, réglée sans lui."""
+        base, u = self.rates(pid, pos), self.role(pid)
+        if not u:
+            return base
+        (ev, pp, sh), (ev0, pp0, sh0) = u
+        f = (1, math.log(min(2, max(.5, ev / ev0))), pp - pp0, pp - .25, math.log(min(3, max(.3, (sh + .5) / (sh0 + .5)))))
+        return tuple(x * math.exp(sum(c * v for c, v in zip(w, f))) for x, w in zip(base, self.ROLE))
 
-    def update(self, pid, pos, g, a, s, toi=None):
-        if toi:
-            v, d = self.toi[pid], 0.5 ** (1 / self.TOI_HALF)
-            self.toi[pid] = [v[0] * d + toi, v[1] * d + 1, v[2] * self.decay + toi, v[3] * self.decay + 1]
+    def feed(self, r):
+        """Ajoute un match (ligne des statistiques officielles)."""
+        pid, pp = r["playerId"], r.get("ppTimeOnIce") or 0
+        x = ((r.get("timeOnIcePerGame") or 0) - pp, r.get("ppTimeOnIcePctPerGame") or 0, r["shots"], 1)
+        old = self.use.get(pid, ((0,) * 4, (0,) * 4))
+        self.use[pid] = tuple([v * d + y for v, y in zip(o, x)] for o, d in zip(old, (0.5 ** (1 / self.RECENT), self.decay)))
+        self.update(pid, "D" if r["positionCode"] == "D" else "F", r["goals"], r["assists"], r["shots"])
+
+    def update(self, pid, pos, g, a, s):
         for t, dec in ((self.v[pid], self.decay), (self.lg[pos], 0.99995)):
             for k, x in (("n", 1), ("g", g), ("a", a), ("s", s)):
                 t[k] = t[k] * dec + x

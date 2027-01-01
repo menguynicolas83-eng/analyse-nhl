@@ -7,9 +7,24 @@ from collections import defaultdict
 from datetime import date, datetime
 
 TYPES = ["Résultat", "Over / under", "Pointeur", "Passeur", "Buteur", "Value fun"]
-# « Value fun » : joueur en série, absent des autres conseils, avec une belle cote (chances de 20 à 50 %)
-SERIE = [("Pointeur", 5, "au moins un point", lambda x: x["g"] + x["a"]), ("Passeur", 4, "passe décisive", lambda x: x["a"]),
-         ("Buteur", 3, "but", lambda x: x["g"])]
+# « Value fun » : joueur de power play dont le rôle grandit et qui dépasse nettement son niveau habituel,
+# absent des autres conseils, avec 30 à 50 % de chances
+VALUE = [("Pointeur", "au moins un point", lambda x: x["g"] + x["a"]), ("Passeur", "passe décisive", lambda x: x["a"]),
+         ("Buteur", "but", lambda x: x["g"])]
+EDGE, PP_SHARE = 1.1, 0.45
+
+
+def hausse(pl, pid, pos, rows, listed=True):
+    """Taux du moment / taux habituel (point, passe, but), ou None. Habituel : le plus haut de la saison et du long terme.
+
+    rows : ses matchs de la saison ; listed : présent sur une unité de power play annoncée.
+    """
+    u = pl.role(pid)
+    if not u or not listed or len(rows) < 8 or u[0][1] < PP_SHARE or u[0][0] < u[1][0] or u[0][2] < u[1][2]:
+        return None
+    (g, a), (x, y), n = pl.now(pid, pos), pl.rates(pid, pos), len(rows) + 8
+    sg, sa = (sum(r["goals"] for r in rows) + 8 * x) / n, (sum(r["assists"] for r in rows) + 8 * y) / n
+    return [(g + a) / max(sg + sa, x + y), a / max(sa, y), g / max(sg, x)]
 
 
 def series(rows):
@@ -26,13 +41,13 @@ def series(rows):
 
 
 def value(players, taken):
-    """Série la plus improbable (chances ** longueur) ; taken : {type: joueur déjà conseillé}."""
+    """Plus forte hausse par rapport au niveau habituel ; taken : {type: joueur déjà conseillé}."""
     best = None
-    for j, (t, least, what, f) in enumerate(SERIE):
+    for j, (t, what, f) in enumerate(VALUE):
         for x in players:
-            n, p = x["streak"][j], 1 - math.exp(-f(x))
-            if n >= least and 0.2 <= p <= 0.5 and taken.get(t) != x["id"] and (best is None or p ** n < best[0]):
-                best = (p ** n, dict(t="Value fun", k=t, b=f"{x['name']}, {what}", key=x["id"], p=p, l=1))
+            p, e = 1 - math.exp(-f(x)), (x.get("up") or (0, 0, 0))[j]
+            if e >= EDGE and 0.3 <= p <= 0.5 and taken.get(t) != x["id"] and (best is None or e > best[0]):
+                best = (e, dict(t="Value fun", k=t, b=f"{x['name']}, {what}", key=x["id"], p=p, l=1))
     return best and best[1]
 
 

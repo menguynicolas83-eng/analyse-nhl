@@ -101,6 +101,7 @@ KEEP = {
     "team/powerplay": "gameId homeRoad ppOpportunities powerPlayGoalsFor",
     "goalie/summary": "gameId playerId goalieFullName teamAbbrev gamesStarted shotsAgainst goalsAgainst",
     "skater/summary": "gameId playerId skaterFullName teamAbbrev positionCode goals assists shots timeOnIcePerGame ppPoints",
+    "skater/powerplay": "gameId playerId ppTimeOnIce ppTimeOnIcePctPerGame",
 }
 
 
@@ -140,7 +141,9 @@ def load(seasons, today):
                 team.setdefault((r["gameId"], r["homeRoad"] == "H"), {}).update(r)
         for r in data[s, "goalie/summary"]:
             goalies[r["gameId"]].append(r)
+        pp = {(r["gameId"], r["playerId"]): r for r in data[s, "skater/powerplay"]}
         for r in data[s, "skater/summary"]:
+            r.update(pp.get((r["gameId"], r["playerId"]), {}))
             skaters[r["gameId"]].append(r)
         for i in {i for i, _ in team}:
             th, ta = team.get((i, True)), team.get((i, False))

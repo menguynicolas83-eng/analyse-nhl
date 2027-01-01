@@ -102,7 +102,7 @@ def evaluate_players(games, skaters, params=None, seasons=TEST, k=None):
                 top[q] += [z[1][q] for z in sorted(preds, key=lambda z: -z[0][q])[:3]]
         st.update(g)
         for r in rows:
-            pl.update(r["playerId"], "D" if r["positionCode"] == "D" else "F", r["goals"], r["assists"], r["shots"], r["timeOnIcePerGame"])
+            pl.feed(r)
     edges = dict(goal=(0, .05, .1, .15, .2, .25, .3, .35, .4, 1), assist=(0, .1, .2, .3, .4, .5, 1), point=(0, .2, .3, .4, .5, .6, .7, 1))
     return {q: dict(n=len(res[q]), logloss=mean(ll(*x) for x in res[q]), base=mean(base[q]),
                     top3=mean(top[q]), all=mean(y for _, y in res[q]), bins=bins(res[q], edges[q])) for q in res}

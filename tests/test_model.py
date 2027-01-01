@@ -128,11 +128,12 @@ class T(unittest.TestCase):
         r = lambda g, a: dict(goals=g, assists=a)
         self.assertEqual(bilan.series([r(0, 0), r(1, 0), r(0, 1), r(0, 2)]), [3, 2, 0])
         self.assertEqual(bilan.series([]), [0, 0, 0])
-        x = dict(id=1, name="A B", g=.1, a=.4, streak=[6, 6, 0])
+        x = dict(id=1, name="A B", g=.1, a=.4, up=[1.15, 1.2, 2])
         v = bilan.value([x], {})
         self.assertEqual((v["k"], v["b"], v["key"]), ("Passeur", "A B, passe décisive", 1))
         self.assertEqual(bilan.value([x], {"Passeur": 1})["k"], "Pointeur")
-        self.assertIsNone(bilan.value([dict(x, streak=[4, 3, 2])], {}))
+        self.assertIsNone(bilan.value([dict(x, up=[1.05, 1.09, 2])], {}))  # le but est sous 30 %
+        self.assertIsNone(bilan.value([dict(x, up=None)], {}))
         self.assertEqual(bilan.juger(v, {}, [dict(playerId=1, goals=2, assists=0)]), 0)
         self.assertEqual(bilan.juger(v, {}, [dict(playerId=1, goals=0, assists=1)]), 1)
 
@@ -151,17 +152,22 @@ class T(unittest.TestCase):
         self.assertEqual(say([row(1, 0)] * 3 + [row(0, 1)] * 3), ["X a marqué lors de 3 de ses 6 derniers matchs contre Dallas Stars (3 buts)."])
         self.assertEqual(say([row(0, 1), row(0, 0)] * 5), [])
 
-    def test_usage(self):
+    def test_role(self):
         p = Players()
+        row = lambda i, toi, pp, sh: dict(playerId=i, positionCode="C", goals=0, assists=1, shots=sh, timeOnIcePerGame=toi, ppTimeOnIce=100, ppTimeOnIcePctPerGame=pp)
         for n in range(40):
-            for i, toi in ((1, 900), (2, 900 if n < 35 else 1200), (3, 900 if n < 35 else 600)):
-                p.update(i, "F", 0, 1, 2, toi)
-        p.update(4, "F", 0, 1, 2, 1200)
-        self.assertAlmostEqual(p.usage(1), 1)
-        self.assertEqual(p.usage(4), 1)  # trop peu de matchs
+            new = n >= 35
+            p.feed(row(1, 900, .3, 2)); p.feed(row(2, 1200 if new else 900, .6 if new else .3, 4 if new else 2)); p.feed(row(3, 600 if new else 900, .3, 2))
+        p.feed(row(4, 1200, .6, 4))
+        self.assertIsNone(p.role(4))  # trop peu de matchs
+        self.assertEqual(p.now(4, "F"), p.rates(4, "F"))
+        self.assertAlmostEqual(p.now(1, "F")[1] / p.rates(1, "F")[1], 1, delta=.03)
         self.assertGreater(p.now(2, "F")[1], p.now(1, "F")[1])
         self.assertLess(p.now(3, "F")[1], p.now(1, "F")[1])
-        self.assertEqual(p.rates(2, "F"), p.rates(1, "F"))
+        L = [row(2, 900, .6, 2)] * 20
+        self.assertGreater(bilan.hausse(p, 2, "F", L)[1], 1.1)
+        self.assertIsNone(bilan.hausse(p, 2, "F", L, listed=False))
+        self.assertIsNone(bilan.hausse(p, 1, "F", L))  # pas assez de power play
 
     def test_old_club(self):
         card = lambda n: dict(seasonTotals=[dict(leagueAbbrev="NHL", gameTypeId=2, teamName=dict(default="Dallas Stars"), gamesPlayed=n)])
