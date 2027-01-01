@@ -1,6 +1,6 @@
 {
   // Hébergement Cloudflare : le site est un ensemble de fichiers statiques.
-  "name": "nickbaldwin-analyse-nhl",
+  "name": "slapstat",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
