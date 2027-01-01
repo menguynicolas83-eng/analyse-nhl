@@ -36,7 +36,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--away);outline-offse
 .tip{background:var(--soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column}
 .tip>span{font-size:14px;color:var(--mut)}.tip>b{font:700 25px/1.1 "Barlow Condensed",sans-serif;margin:4px 0}.tip p{font-size:14px;line-height:1.4;margin:6px 0 0}
 .lvl{font-weight:600;font-size:15px}.lvl i{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);margin-right:3px}.lvl .on{background:var(--ink)}
-.facts{padding:0;margin:8px 0 0;list-style:none;font-size:17px}.facts li{padding:9px 0;border-top:1px solid var(--line)}
+.sp{font-weight:700;text-decoration:underline;text-underline-offset:3px}#special{margin:14px 0;padding:12px 15px;border:2px solid currentColor;border-radius:10px;max-width:70ch}.facts{padding:0;margin:8px 0 0;list-style:none;font-size:17px}.facts li{padding:9px 0;border-top:1px solid var(--line)}
 summary{cursor:pointer;font:700 25px/1.15 "Barlow Condensed",sans-serif;padding:16px 0;border-top:1px solid var(--line)}details[open]{padding-bottom:26px}
 .unit{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .rank{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:14px;margin-bottom:12px}.rank b{grid-column:1/-1;font-weight:600}
@@ -82,7 +82,7 @@ dialog{width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto;padding:
 <p class="mut" id="bnote" style="margin-top:12px">* Gain ou perte avec 10&nbsp;€ sur chaque conseil dont la cote DraftKings était connue avant le match. Les joueurs n'ont pas de cote relevée. « Attendu » : taux que le modèle avait annoncé.</p>
 <details id="d-last" style="margin-top:12px"><summary>Derniers conseils jugés</summary><div id="blast"></div></details></div></section>
 <div id="match">
-<section class="band"><div class="in"><h2 id="title"></h2><div class="mut" id="when"></div>
+<section class="band"><div class="in"><h2 id="title"></h2><div class="mut" id="when"></div><div id="special" hidden></div>
 <svg id="rink" role="img"></svg>
 <h2 style="margin-top:22px">Nos conseils</h2><div class="tips" id="tips"></div>
 <div id="chbox"><h3>Conseils modifiés depuis la première analyse</h3><ul class="facts" id="changes"></ul></div>
@@ -211,13 +211,14 @@ function home(){
  const days=[...new Set(D.games.map(g=>g.day))],L=D.games.filter(x=>x.day==S.day);
  $('home').hidden=$('track').hidden=false;$('match').hidden=true;$('back').hidden=true;$('days').hidden=false;
  btns($('days'),days.map(d=>[d,day(d)]),S.day,k=>{S.day=k;home()});
- $('list').innerHTML=L.map(g=>{const T=tips(g),a=TC[g.away.abbr]||['#222','#fff'],h=TC[g.home.abbr]||['#444','#fff'];return`<button class="poster" data-id="${g.id}"><span class="art"><i style="background:${a[0]}"></i><i class="r" style="background:${h[0]}"></i><i class="s" style="background:${a[1]}"></i><span class="t1">${esc(g.away.abbr)}</span><span class="n1">${esc(g.away.name)}</span><span class="t2">${esc(g.home.abbr)}</span><span class="n2">${esc(g.home.name)}</span></span><span class="pin"><b>${esc(T[0].b)}${T[0].l?', '+pc(T[0].p):''}</b><span>${esc(T[1].b)} : ${pc(T[1].p)}</span><span>${g.live?'Commencé':time(g.start)}${g.facts.length?`, ${g.facts.length} fait${g.facts.length>1?'s':''} marquant${g.facts.length>1?'s':''}`:''}</span>${g.changes.length&&!g.live?'<span><strong>Conseil modifié</strong></span>':''}</span></button>`}).join('');
+ $('list').innerHTML=L.map(g=>{const T=tips(g),a=TC[g.away.abbr]||['#222','#fff'],h=TC[g.home.abbr]||['#444','#fff'];return`<button class="poster" data-id="${g.id}"><span class="art"><i style="background:${a[0]}"></i><i class="r" style="background:${h[0]}"></i><i class="s" style="background:${a[1]}"></i><span class="t1">${esc(g.away.abbr)}</span><span class="n1">${esc(g.away.name)}</span><span class="t2">${esc(g.home.abbr)}</span><span class="n2">${esc(g.home.name)}</span></span><span class="pin"><b>${esc(T[0].b)}${T[0].l?', '+pc(T[0].p):''}</b><span>${esc(T[1].b)} : ${pc(T[1].p)}</span><span>${g.live?'Commencé':time(g.start)}${g.facts.length?`, ${g.facts.length} fait${g.facts.length>1?'s':''} marquant${g.facts.length>1?'s':''}`:''}</span>${g.special?`<span class="sp">${esc(g.special.tag)}</span>`:''}${g.changes.length&&!g.live?'<span><strong>Conseil modifié</strong></span>':''}</span></button>`}).join('');
  const all=L.filter(g=>!g.live).flatMap(g=>tips(g).map(t=>({...t,g})));
  $('daytips').innerHTML=['Résultat','Over / under','Pointeur','Passeur','Buteur','Value fun'].map(k=>all.filter(t=>t.t==k&&t.l).sort((a,b)=>a.r?a.r-b.r:b.l-a.l||b.p-a.p)[0]).filter(Boolean).map(t=>card({...t,w:t.w.split(' Ensuite')[0]},`${t.t}, ${t.g.away.abbr} – ${t.g.home.abbr}`)).join('')||'<p>Tous les matchs de cette journée ont commencé.</p>'}
 function draw(){
  const g=G(),p=pick(g),m=C(g),F=fav(m),H=g.home,A=g.away,b=m.over['6.5'];
  $('home').hidden=$('track').hidden=true;$('match').hidden=false;$('back').hidden=false;$('days').hidden=true;
  $('title').textContent=`${A.name} chez ${H.name}`;$('when').textContent=(g.live?'Match commencé : analyse faite avant la mise au jeu. ':'')+`Mise au jeu ${time(g.start)}, heure de votre appareil.`;
+ $('special').hidden=!g.special;if(g.special)$('special').innerHTML=`<b>${esc(g.special.tag)}</b><br>${esc(g.special.text)} Ce n’est pas compté dans les pourcentages : prudence, surtout sur le nombre de buts.`;
  $('tips').innerHTML=tips(g).map(t=>card(t)).join('');
  $('chbox').hidden=!g.changes.length;$('changes').innerHTML=g.changes.slice().reverse().map(c=>`<li><b>${esc(c.t)}</b> : ${esc(c.old)} → <b>${esc(c.new)}</b> <small>${new Date(c.at).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}</small></li>`).join('');
  $('factbox').hidden=!g.facts.length;$('facts').innerHTML=g.facts.map(x=>`<li>${esc(x)}</li>`).join('');
@@ -248,7 +249,7 @@ function start(s){try{Object.assign(S,JSON.parse(localStorage.getItem('nhl-analy
  if(s&&s.id)Object.assign(S,s);
  const old=Date.now()-Date.parse(D.updated)>30*36e5;for(const g of D.games)g.live=g.live||Date.now()>Date.parse(g.start);
  const T=D.test,E=T.team;$('stamp').textContent=`Mis à jour le ${new Date(D.updated).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. Résultats pris en compte jusqu'au ${day(D.last)}.${old?' Attention : page non mise à jour depuis plus d’un jour.':''}`;
- $('trust').innerHTML=`Le modèle a été réglé sur les saisons 2022 à 2025, puis testé sur <b>${nf(E.n)} matchs</b> joués depuis octobre 2025, chacun prédit avec les seules données d'avant le match. Le favori a gagné <b>${pc(E.fav_hit,1)}</b> du temps, contre ${pc(E.home_rate,1)} en choisissant toujours l'équipe à domicile. Le modèle devient vraiment utile quand il annonce 65&nbsp;% ou plus.`;
+ $('trust').innerHTML=`Le modèle a été réglé sur les saisons 2022 à 2025, puis testé sur <b>${nf(E.n)} matchs</b> joués depuis octobre 2025, chacun prédit avec les seules données d'avant le match. Le favori a gagné <b>${pc(E.fav_hit,1)}</b> du temps, contre ${pc(E.home_rate,1)} en choisissant toujours l'équipe à domicile. Le modèle devient vraiment utile quand il annonce 65&nbsp;% ou plus. <b>Les cotes des bookmakers n’entrent jamais dans les pourcentages</b> : elles servent seulement à comparer.`;
  $('tfav').innerHTML=E.fav_bins.map(b=>`<tr><td>${b.hi>1?'65 % et plus':nf(b.lo*100)+' à '+pc(b.hi)}</td><td>${nf(b.n)}</td><td>${pc(b.real)}</td></tr>`).join('');
  $('tpl').innerHTML=[['point','Au moins un point'],['assist','Au moins une passe'],['goal','Au moins un but']].map(([k,t])=>`<tr><td>${t}</td><td>${pc(T.players[k].top3)}</td><td>${pc(T.players[k].all)}</td></tr>`).join('');
  const O=E.over65_bins,hi=O[O.length-1];$('limits').innerHTML=`Le nombre de buts reste très difficile à prévoir : dans les matchs classés « plutôt ouverts », il y a eu 7 buts ou plus ${pc(hi.real)} du temps, contre ${pc(E.totals['6.5'].real)} en moyenne. Ces tests connaissaient le vrai gardien et les joueurs alignés ; en pratique, il faut les vérifier. Les blessures sont relevées sur DailyFaceoff à chaque mise à jour de la page : une absence de dernière minute peut manquer.<br><br><b>Value fun</b> : un joueur en série (3 matchs de suite avec un but, 4 avec une passe ou 5 avec un point) dont la cote devrait être belle. Sur 1 935 cas passés, il a réussi 36 % du temps, pour 35 % prévus : il rate donc près de deux fois sur trois. Il est suivi à part dans le bilan.`;

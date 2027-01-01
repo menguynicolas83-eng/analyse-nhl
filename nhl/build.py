@@ -241,7 +241,7 @@ def build():
                         g10=s("goals", L[-10:]), a10=s("assists", L[-10:]), s10=s("shots", L[-10:]) / len(L[-10:]),
                         toi=s("timeOnIcePerGame", L[-10:]) / len(L[-10:]) / 60, out=p["id"] not in team[k], pp1=p["id"] in sum(ice[t][1]["pp"][:1], [])))
         out.append(dict(id=x["id"], day=day, start=x["startTimeUTC"], live=x["gameState"] in ("LIVE", "CRIT"),
-                        home=rec["home"], away=rec["away"], combos=combos, players=players, facts=facts.best(notes), odds=odds.get(x["id"], {})))
+                        home=rec["home"], away=rec["away"], combos=combos, players=players, facts=facts.best(notes), special=facts.special(x), odds=odds.get(x["id"], {})))
         # pour les journées suivantes : ces équipes auront joué ce jour-là
         for k, t in (("home", h), ("away", a)):
             st.last[t] = d(day)

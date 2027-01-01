@@ -78,5 +78,22 @@ def team_facts(name, rows, first):
     return [(65 + 2 * n, f"{name} : {n} {'victoires' if win else 'défaites'} de suite.")] if n >= 4 else []
 
 
+ROOF = ("AT&T Stadium",)  # stades à toit ouvrable : pas forcément à ciel ouvert
+
+
+def special(x):
+    """Match hors d'une patinoire habituelle, d'après le calendrier officiel : {tag, text}, ou None."""
+    name = ((x.get("specialEvent") or {}).get("name") or {}).get("default", "")
+    place = (x.get("venue") or {}).get("default", "")
+    event = next((e for e in ("Winter Classic", "Heritage Classic", "Stadium Series") if e in name), None)
+    if event and place in ROOF:
+        return dict(tag="Match en stade", text=f"{event}, au {place} : grand stade à toit ouvrable, pas une patinoire habituelle.")
+    if event:
+        return dict(tag="Match en plein air", text=f"{event}, au {place} : match en extérieur. Le froid, le vent, la pluie ou le soleil peuvent changer la glace et le jeu.")
+    if x.get("neutralSite"):
+        return dict(tag="Terrain neutre", text=f"{name + ', ' if name else ''}{place} : aucune des deux équipes ne joue dans sa patinoire.")
+    return None
+
+
 def best(facts, n=5):
     return [t for _, t in sorted(set(facts), key=lambda x: -x[0])[:n]]

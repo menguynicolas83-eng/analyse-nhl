@@ -1,6 +1,6 @@
 import random, unittest
 from datetime import datetime, timezone
-from nhl import bilan, fiches
+from nhl import bilan, facts, fiches
 from nhl.facts import player_facts
 from nhl.lineups import find, from_dfo, lines, project
 from nhl.model import State, Players, markets, at_least_one
@@ -141,6 +141,15 @@ class T(unittest.TestCase):
         row = dict(name="Victor Hedman", categoryIdentifier="ev", groupIdentifier="f2", injuryStatus=None, gameTimeDecision=False)
         ln, out, _ = from_dfo(dict(teamAbbreviation="TBL", players=[row]), {1: "Victor Hedman", 2: "Brayden Point"}, {1: "D", 2: "F"})
         self.assertEqual((ln["f"], out), ([[1]], {}))
+
+
+    def test_special_games(self):
+        ev = lambda n, v, neutral=True: dict(specialEvent=dict(name=dict(default=n)), venue=dict(default=v), neutralSite=neutral)
+        self.assertEqual(facts.special(ev("Discover NHL Winter Classic", "Rice-Eccles Stadium"))["tag"], "Match en plein air")
+        self.assertEqual(facts.special(ev("2027 NHL Stadium Series", "AT&T Stadium"))["tag"], "Match en stade")
+        self.assertEqual(facts.special(ev("2026 NHL Global Series", "Veikkaus Arena"))["tag"], "Terrain neutre")
+        self.assertIsNone(facts.special(ev("Original 6 Series", "Madison Square Garden", False)))
+        self.assertIsNone(facts.special(dict(venue=dict(default="T-Mobile Arena"), neutralSite=False)))
 
 
 unittest.main() if __name__ == "__main__" else None
