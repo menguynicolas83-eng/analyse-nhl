@@ -123,6 +123,7 @@ dialog{width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto;padding:
 <h3>Ce que vous y trouvez</h3><ul><li>Les prochains matchs, avec des conseils sur le résultat, le nombre de buts et les joueurs.</li><li>Les compositions dessinées sur la glace : touchez un joueur pour voir sa fiche et ses derniers matchs.</li><li>Les blessés, les gardiens annoncés, la forme, le style de jeu et les faits marquants.</li><li>Le bilan de tous les conseils donnés, réussis ou ratés.</li></ul>
 <h3>D'où viennent les pourcentages</h3><p>Un modèle statistique les calcule à partir des résultats, des occasions, des gardiens, des compositions, des absences, du domicile et de la fatigue. Les cotes des bookmakers n'entrent pas dans le calcul.</p>
 <h3>Quand le site est mis à jour</h3><p>Environ treize fois par jour, surtout le soir et la nuit, quand les compositions tombent. Un conseil peut donc changer jusqu'au début du match.</p>
+<h3>Vos données</h3><p>Le site compte ses visites de façon anonyme avec Cloudflare Web Analytics, sans cookies.</p>
 <p class="mut">Outil indépendant, non affilié à la NHL.</p></div></section>
 <section class="band page" data-page="guide" hidden><div class="in"><h2>Comprendre les conseils</h2>
 <h3>Les types de conseils</h3><ul><li><b>Résultat</b> : l'équipe gagnante, prolongation et tirs au but compris.</li><li><b>Over / under</b> : plus ou moins d'un certain nombre de buts. « Plus de 5,5 » veut dire au moins 6 buts.</li><li><b>Pointeur</b> : le joueur marque ou fait une passe décisive.</li><li><b>Passeur</b> : le joueur fait au moins une passe décisive.</li><li><b>Buteur</b> : le joueur marque au moins un but.</li><li><b>Value fun</b> : un joueur en série sur ses derniers matchs, avec moins d'une chance sur deux. C'est pour le plaisir, avec une petite mise.</li></ul>
@@ -306,4 +307,6 @@ function start(s){try{Object.assign(S,JSON.parse(localStorage.getItem('nhl-analy
  const ro=new ResizeObserver(()=>{if(S.id)rink(G(),C(G()))});ro.observe($('rink').parentNode);
  window.claude?.hot?.snapshot?.(()=>S)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-}</script></body></html>
+}</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bdadabfba16a4baa9b1f1a0e3c6b0bcc"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
