@@ -179,12 +179,14 @@ class State:
 class Players:
     """Taux de buts et de passes par match, ramenés vers la moyenne du poste."""
     HALF, K_SHOTS, K_GP, K_SH = 80.0, 4.0, 5.0, 80.0
+    TOI_HALF, TOI_POW, TOI_MIN = 5.0, 1.25, 8.0  # temps de jeu récent comparé à l'habituel (réglé sur 2023-2025)
 
     def __init__(self, **k):
         for n, x in k.items():
             setattr(self, n, x)
         self.decay = 0.5 ** (1 / self.HALF)
         self.v = defaultdict(lambda: dict(n=0.0, g=0.0, a=0.0, s=0.0))
+        self.toi = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])  # récent, son poids, habituel, son poids
         self.lg = {p: dict(n=500.0, g=n[0] * 500, a=n[1] * 500, s=n[2] * 500)
                    for p, n in dict(F=(.21, .29, 1.75), D=(.07, .28, 1.3)).items()}
 
@@ -195,7 +197,20 @@ class Players:
         ast = (v["a"] + self.K_GP * L["a"] / L["n"]) / (v["n"] + self.K_GP)
         return shots * sh, ast
 
-    def update(self, pid, pos, g, a, s):
+    def usage(self, pid):
+        """Plus ou moins de temps de jeu que d'habitude ces derniers matchs : 1 = comme d'habitude."""
+        r, rn, l, ln = self.toi[pid] if pid in self.toi else (0, 0, 0, 0)
+        return min(2.0, max(.5, (r / rn) / (l / ln))) ** self.TOI_POW if ln > self.TOI_MIN and l else 1.0
+
+    def now(self, pid, pos):
+        """Taux du prochain match. rates() seul sert à la force de l'équipe, réglée sans le temps de jeu."""
+        u = self.usage(pid)
+        return tuple(x * u for x in self.rates(pid, pos))
+
+    def update(self, pid, pos, g, a, s, toi=None):
+        if toi:
+            v, d = self.toi[pid], 0.5 ** (1 / self.TOI_HALF)
+            self.toi[pid] = [v[0] * d + toi, v[1] * d + 1, v[2] * self.decay + toi, v[3] * self.decay + 1]
         for t, dec in ((self.v[pid], self.decay), (self.lg[pos], 0.99995)):
             for k, x in (("n", 1), ("g", g), ("a", a), ("s", s)):
                 t[k] = t[k] * dec + x

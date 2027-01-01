@@ -237,7 +237,7 @@ def build():
                     if len(L) < 5 or away(p["id"]):
                         continue
                     pos = "D" if grp == "defensemen" else "F"
-                    g_, a_ = pl.rates(p["id"], pos)
+                    g_, a_ = pl.now(p["id"], pos)
                     s = lambda q, r: sum(z[q] or 0 for z in r)
                     players.append(dict(id=p["id"],
                         name=f"{p['firstName']['default']} {p['lastName']['default']}", side=k, pos=pos, streak=bilan.series(L),

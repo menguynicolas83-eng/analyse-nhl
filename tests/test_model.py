@@ -151,6 +151,18 @@ class T(unittest.TestCase):
         self.assertEqual(say([row(1, 0)] * 3 + [row(0, 1)] * 3), ["X a marqué lors de 3 de ses 6 derniers matchs contre Dallas Stars (3 buts)."])
         self.assertEqual(say([row(0, 1), row(0, 0)] * 5), [])
 
+    def test_usage(self):
+        p = Players()
+        for n in range(40):
+            for i, toi in ((1, 900), (2, 900 if n < 35 else 1200), (3, 900 if n < 35 else 600)):
+                p.update(i, "F", 0, 1, 2, toi)
+        p.update(4, "F", 0, 1, 2, 1200)
+        self.assertAlmostEqual(p.usage(1), 1)
+        self.assertEqual(p.usage(4), 1)  # trop peu de matchs
+        self.assertGreater(p.now(2, "F")[1], p.now(1, "F")[1])
+        self.assertLess(p.now(3, "F")[1], p.now(1, "F")[1])
+        self.assertEqual(p.rates(2, "F"), p.rates(1, "F"))
+
     def test_old_club(self):
         card = lambda n: dict(seasonTotals=[dict(leagueAbbrev="NHL", gameTypeId=2, teamName=dict(default="Dallas Stars"), gamesPlayed=n)])
         for fn in (lambda c: facts.player_facts("X", c, [], ("Dallas", "Stars"), False), lambda c: facts.goalie_facts("X", c, ("Dallas", "Stars"), False)):

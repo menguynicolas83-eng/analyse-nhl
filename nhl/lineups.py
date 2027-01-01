@@ -26,7 +26,7 @@ class Strength:
             if x:
                 self.avg[t] = self.avg[t] * 0.94 + x * 0.06 if t in self.avg else x
         for r in rows:
-            self.players.update(r["playerId"], pos(r), r["goals"], r["assists"], r["shots"])
+            self.players.update(r["playerId"], pos(r), r["goals"], r["assists"], r["shots"], r.get("timeOnIcePerGame"))
 
 
 def annotate(games, skaters):
