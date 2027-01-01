@@ -113,11 +113,12 @@ def build():
     strength = lineups.annotate(games, skaters)
     pl = strength.players
     st, hist, starts = State(), defaultdict(list), defaultdict(list)
-    log, played = defaultdict(list), {}
+    log, played, duels = defaultdict(list), {}, defaultdict(list)
     cur = SEASONS[-1]
     for g in games:
         st.update(g)
         for r in skaters.get(g["id"], []):
+            duels[r["playerId"], g["away"] if r["teamAbbrev"] == g["home"] else g["home"]].append(r)
             if g["season"] == cur:
                 log[r["playerId"]].append(r)
         if g["season"] == cur:
@@ -145,7 +146,7 @@ def build():
             print("Lignes indisponibles", t, e, file=sys.stderr)
             ln = dict(f=[], d=[], pp=[])
         return [r["playerId"] for r in rows if r["teamAbbrev"] == t], ln
-    rosters, out, already = {}, [], set()
+    rosters, out, already, met = {}, [], set(), set()
     teams = {x[k]["abbrev"] for day, x in sched if day in keep for k in ("homeTeam", "awayTeam")}
     with ThreadPoolExecutor(5) as pool:
         rosters = dict(zip(sorted(teams), pool.map(lambda t: fetch.web(f"roster/{t}/current"), sorted(teams))))
@@ -215,16 +216,19 @@ def build():
                 lam = st.lambdas(h, a, day, gh["id"], ga["id"], ratio["home"], ratio["away"])
                 base = base or lam
                 combos[f"{i}{j}"] = dict(lh=lam[0], la=lam[1], **st.markets(*lam))
-        players, notes = [], []
+        players, notes, vs = [], [], []
         for k, o in (("home", "away"), ("away", "home")):
             t, rival, first = rec[k]["abbr"], (rec[o]["city"], rec[o]["name"]), rec[k]["abbr"] not in already
             notes += facts.team_facts(rec[k]["name"], hist[t], first)
             for i in team[k]:
                 p = next(p for grp in ("forwards", "defensemen") for p in rosters[t][grp] if p["id"] == i)
                 notes += facts.player_facts(f"{p['firstName']['default']} {p['lastName']['default']}", cards[i], log.get(i, []), rival, first)
+                if frozenset((h, a)) not in met:  # sinon le total aura pu changer d'ici là
+                    vs += facts.versus(people[t][i], duels.get((i, rec[o]["abbr"]), []), rival)
             for p in gl[k][:2]:
                 notes += facts.goalie_facts(p["name"], cards[p["id"]], rival, first)
         already |= {h, a}
+        met.add(frozenset((h, a)))
         for k, t, lam in (("home", h, base[0]), ("away", a, base[1])):
             c = lam / (st.mu * st.rating(st.att, t))
             for grp in ("forwards", "defensemen"):
@@ -241,7 +245,7 @@ def build():
                         g10=s("goals", L[-10:]), a10=s("assists", L[-10:]), s10=s("shots", L[-10:]) / len(L[-10:]),
                         toi=s("timeOnIcePerGame", L[-10:]) / len(L[-10:]) / 60, out=p["id"] not in team[k], pp1=p["id"] in sum(ice[t][1]["pp"][:1], [])))
         out.append(dict(id=x["id"], day=day, start=x["startTimeUTC"], live=x["gameState"] in ("LIVE", "CRIT"),
-                        home=rec["home"], away=rec["away"], combos=combos, players=players, facts=facts.best(notes), special=facts.special(x), odds=odds.get(x["id"], {})))
+                        home=rec["home"], away=rec["away"], combos=combos, players=players, facts=facts.best(notes) + facts.best(vs, 2), special=facts.special(x), odds=odds.get(x["id"], {})))
         # pour les journées suivantes : ces équipes auront joué ce jour-là
         for k, t in (("home", h), ("away", a)):
             st.last[t] = d(day)

@@ -1,6 +1,9 @@
 """Faits marquants d'un match. Rien n'est inventé : pas de fait, pas de ligne."""
 
 
+OLD_CLUB = 100  # un ancien club n'est signalé qu'au-delà de ce nombre de matchs
+
+
 def pl(n, w):
     return f"{n} {w}{'s' if n > 1 else ''}"
 
@@ -52,9 +55,26 @@ def player_facts(name, card, log, rival, first):
     old = [s for s in card.get("seasonTotals", []) if s.get("leagueAbbrev") == "NHL" and s.get("gameTypeId") == 2
            and same_club(s["teamName"]["default"], rival)]
     n = sum(s.get("gamesPlayed") or 0 for s in old)
-    if n >= 20:
+    if n > OLD_CLUB:
         out.append((60 + min(n, 600) / 20, f"{name} retrouve son ancien club, {rival[0]} {rival[1]}, avec qui il a joué {n} matchs."))
     return out
+
+
+def versus(name, rows, rival):
+    """Réussite d'un joueur lors de ses 10 derniers matchs face à cet adversaire (6 au minimum). Ne sert pas aux calculs."""
+    rows = rows[-10:]
+    n = len(rows)
+    if n < 6:
+        return []
+    g, a = sum(r["goals"] for r in rows), sum(r["assists"] for r in rows)
+    kg, kp = sum(r["goals"] > 0 for r in rows), sum(r["goals"] + r["assists"] > 0 for r in rows)
+    end = lambda k: f"{'chacun' if k == n else k} de ses {n} derniers matchs contre {rival[0]} {rival[1]}"
+    if kg / n >= .5:
+        return [(1.5 * kg / n + g / 100, f"{name} a marqué lors de {end(kg)} ({pl(g, 'but')}).")]
+    if kp / n >= .8:
+        total = " et ".join(pl(v, w) for v, w in ((g, "but"), (a, "passe")) if v)
+        return [(kp / n + (g + a) / 100, f"{name} a pointé lors de {end(kp)} ({total}).")]
+    return []
 
 
 def goalie_facts(name, card, rival, first):
@@ -65,7 +85,7 @@ def goalie_facts(name, card, rival, first):
         out.append((93, f"{name} peut signer sa {w + 1}e victoire en carrière s'il est titulaire."))
     n = sum(s.get("gamesPlayed") or 0 for s in card.get("seasonTotals", []) if s.get("leagueAbbrev") == "NHL"
             and s.get("gameTypeId") == 2 and same_club(s["teamName"]["default"], rival))
-    if n >= 15:
+    if n > OLD_CLUB:
         out.append((62 + min(n, 300) / 15, f"{name} (gardien) retrouve son ancien club, {rival[0]} {rival[1]}, avec qui il a joué {n} matchs."))
     return out
 

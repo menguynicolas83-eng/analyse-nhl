@@ -63,10 +63,10 @@ class T(unittest.TestCase):
 
     def test_facts(self):
         card = dict(careerTotals=dict(regularSeason=dict(goals=99, assists=40, points=139, gamesPlayed=300)),
-                    seasonTotals=[dict(leagueAbbrev="NHL", gameTypeId=2, gamesPlayed=80, teamName=dict(default="Boston Bruins"))])
+                    seasonTotals=[dict(leagueAbbrev="NHL", gameTypeId=2, gamesPlayed=180, teamName=dict(default="Boston Bruins"))])
         t = " ".join(x for _, x in player_facts("X", card, [], ("Boston", "Bruins"), True))
         self.assertIn("100e but", t)
-        self.assertIn("ancien club, Boston Bruins, avec qui il a joué 80", t)
+        self.assertIn("ancien club, Boston Bruins, avec qui il a joué 180", t)
         self.assertEqual(player_facts("X", card, [], ("Dallas", "Stars"), False), [])
 
 
@@ -142,6 +142,20 @@ class T(unittest.TestCase):
         ln, out, _ = from_dfo(dict(teamAbbreviation="TBL", players=[row]), {1: "Victor Hedman", 2: "Brayden Point"}, {1: "D", 2: "F"})
         self.assertEqual((ln["f"], out), ([[1]], {}))
 
+
+    def test_versus(self):
+        row = lambda g, a: dict(goals=g, assists=a)
+        say = lambda rows: [t for _, t in facts.versus("X", rows, ("Dallas", "Stars"))]
+        self.assertEqual(say([row(1, 1)] * 5), [])  # trop peu de matchs
+        self.assertEqual(say([row(0, 0)] * 9 + [row(0, 1)] * 9), ["X a pointé lors de 9 de ses 10 derniers matchs contre Dallas Stars (9 passes)."])
+        self.assertEqual(say([row(1, 0)] * 3 + [row(0, 1)] * 3), ["X a marqué lors de 3 de ses 6 derniers matchs contre Dallas Stars (3 buts)."])
+        self.assertEqual(say([row(0, 1), row(0, 0)] * 5), [])
+
+    def test_old_club(self):
+        card = lambda n: dict(seasonTotals=[dict(leagueAbbrev="NHL", gameTypeId=2, teamName=dict(default="Dallas Stars"), gamesPlayed=n)])
+        for fn in (lambda c: facts.player_facts("X", c, [], ("Dallas", "Stars"), False), lambda c: facts.goalie_facts("X", c, ("Dallas", "Stars"), False)):
+            self.assertEqual(fn(card(100)), [])
+            self.assertIn("101 matchs", fn(card(101))[0][1])
 
     def test_special_games(self):
         ev = lambda n, v, neutral=True: dict(specialEvent=dict(name=dict(default=n)), venue=dict(default=v), neutralSite=neutral)
