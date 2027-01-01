@@ -128,12 +128,16 @@ class T(unittest.TestCase):
         r = lambda g, a: dict(goals=g, assists=a)
         self.assertEqual(bilan.series([r(0, 0), r(1, 0), r(0, 1), r(0, 2)]), [3, 2, 0])
         self.assertEqual(bilan.series([]), [0, 0, 0])
-        x = dict(id=1, name="A B", g=.1, a=.4, up=[1.15, 1.2, 2])
+        x = dict(id=1, name="A B", g=.1, a=.4, up=[1.15, 1.2, 2], rise=True, streak=[0, 0, 0])
         v = bilan.value([x], {})
         self.assertEqual((v["k"], v["b"], v["key"]), ("Passeur", "A B, passe décisive", 1))
         self.assertEqual(bilan.value([x], {"Passeur": 1})["k"], "Pointeur")
         self.assertIsNone(bilan.value([dict(x, up=[1.05, 1.09, 2])], {}))  # le but est sous 30 %
         self.assertIsNone(bilan.value([dict(x, up=None)], {}))
+        self.assertIsNone(bilan.value([dict(x, rise=False)], {}))
+        hot = dict(x, id=2, name="En série", up=[1, 1.06, 1], rise=False, streak=[3, 3, 0])
+        self.assertEqual(bilan.value([x, hot], {})["key"], 2)  # la série passe d'abord
+        self.assertEqual(bilan.value([x, dict(hot, up=[1, 1.04, 1])], {})["key"], 1)  # série, mais niveau habituel
         self.assertEqual(bilan.juger(v, {}, [dict(playerId=1, goals=2, assists=0)]), 0)
         self.assertEqual(bilan.juger(v, {}, [dict(playerId=1, goals=0, assists=1)]), 1)
 

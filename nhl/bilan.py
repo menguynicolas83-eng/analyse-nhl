@@ -7,11 +7,12 @@ from collections import defaultdict
 from datetime import date, datetime
 
 TYPES = ["Résultat", "Over / under", "Pointeur", "Passeur", "Buteur", "Value fun"]
-# « Value fun » : joueur de power play dont le rôle grandit et qui dépasse nettement son niveau habituel,
-# absent des autres conseils, avec 30 à 50 % de chances
-VALUE = [("Pointeur", "au moins un point", lambda x: x["g"] + x["a"]), ("Passeur", "passe décisive", lambda x: x["a"]),
-         ("Buteur", "but", lambda x: x["g"])]
-EDGE, PP_SHARE = 1.1, 0.45
+# « Value fun » : joueur de power play au-dessus de son niveau habituel, absent des autres conseils, avec 30 à 50 %
+# de chances. D'abord ceux qui sont en série (4 matchs avec un point, 3 avec une passe, 2 avec un but), puis ceux
+# dont le rôle grandit (temps de jeu et tirs en hausse)
+VALUE = [("Pointeur", 4, "au moins un point", lambda x: x["g"] + x["a"]), ("Passeur", 3, "passe décisive", lambda x: x["a"]),
+         ("Buteur", 2, "but", lambda x: x["g"])]
+EDGE, EDGE_RUN, PP_SHARE = 1.1, 1.05, 0.45  # hausse minimale : rôle qui grandit, joueur en série
 
 
 def hausse(pl, pid, pos, rows, listed=True):
@@ -20,7 +21,7 @@ def hausse(pl, pid, pos, rows, listed=True):
     rows : ses matchs de la saison ; listed : présent sur une unité de power play annoncée.
     """
     u = pl.role(pid)
-    if not u or not listed or len(rows) < 8 or u[0][1] < PP_SHARE or u[0][0] < u[1][0] or u[0][2] < u[1][2]:
+    if not u or not listed or len(rows) < 8 or u[0][1] < PP_SHARE:
         return None
     (g, a), (x, y), n = pl.now(pid, pos), pl.rates(pid, pos), len(rows) + 8
     sg, sa = (sum(r["goals"] for r in rows) + 8 * x) / n, (sum(r["assists"] for r in rows) + 8 * y) / n
@@ -40,14 +41,22 @@ def series(rows):
     return out
 
 
+def monte(pl, pid):
+    """Temps de jeu et tirs récents au moins égaux à l'habitude."""
+    new, old = pl.role(pid)
+    return new[0] >= old[0] and new[2] >= old[2]
+
+
 def value(players, taken):
-    """Plus forte hausse par rapport au niveau habituel ; taken : {type: joueur déjà conseillé}."""
+    """Joueur en série d'abord, puis plus forte hausse par rapport au niveau habituel ; taken : {type: joueur déjà conseillé}."""
     best = None
-    for j, (t, what, f) in enumerate(VALUE):
+    for j, (t, least, what, f) in enumerate(VALUE):
         for x in players:
             p, e = 1 - math.exp(-f(x)), (x.get("up") or (0, 0, 0))[j]
-            if e >= EDGE and 0.3 <= p <= 0.5 and taken.get(t) != x["id"] and (best is None or e > best[0]):
-                best = (e, dict(t="Value fun", k=t, b=f"{x['name']}, {what}", key=x["id"], p=p, l=1))
+            run = x["streak"][j] >= least
+            e_min = EDGE_RUN if run else EDGE if x.get("rise") else 99
+            if e >= e_min and 0.3 <= p <= 0.5 and taken.get(t) != x["id"] and (best is None or (run, e) > best[0]):
+                best = ((run, e), dict(t="Value fun", k=t, b=f"{x['name']}, {what}", key=x["id"], p=p, l=1))
     return best and best[1]
 
 

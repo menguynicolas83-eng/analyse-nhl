@@ -242,7 +242,7 @@ def build():
                     unit = ice[t][1]["pp"]
                     up = bilan.hausse(pl, p["id"], pos, L, not rec[k]["fresh"] or not unit or p["id"] in sum(unit, []))
                     players.append(dict(id=p["id"],
-                        name=f"{p['firstName']['default']} {p['lastName']['default']}", side=k, pos=pos, streak=bilan.series(L), up=up, role=up and sum(pl.role(p["id"]), []),
+                        name=f"{p['firstName']['default']} {p['lastName']['default']}", side=k, pos=pos, streak=bilan.series(L), up=up, role=up and sum(pl.role(p["id"]), []), rise=bool(up) and bilan.monte(pl, p["id"]),
                         g=g_ * c, a=a_ * c, gp=len(L), sg=s("goals", L), sa=s("assists", L), pp=s("ppPoints", L),
                         g10=s("goals", L[-10:]), a10=s("assists", L[-10:]), s10=s("shots", L[-10:]) / len(L[-10:]),
                         toi=s("timeOnIcePerGame", L[-10:]) / len(L[-10:]) / 60, out=p["id"] not in team[k], pp1=p["id"] in sum(ice[t][1]["pp"][:1], [])))
