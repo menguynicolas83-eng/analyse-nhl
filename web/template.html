@@ -20,8 +20,7 @@ p{margin:0 0 12px;max-width:68ch}small,.mut{color:var(--mut);font-size:14px}
 button,select,input{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--away);outline-offset:2px}
 .top :focus-visible{outline-color:#fff}
-.days,.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.days button{background:none;color:#fff;border-color:#ffffff66}.days [aria-pressed=true]{background:#fff;color:#0b2a7f}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #home h2{margin-top:8px}
 .posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
@@ -37,7 +36,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--away);outline-offse
 .tip{background:var(--soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column}
 .tip>span{font-size:14px;color:var(--mut)}.tip>b{font:700 25px/1.1 "Barlow Condensed",sans-serif;margin:4px 0}.tip p{font-size:14px;line-height:1.4;margin:6px 0 0}
 .lvl{font-weight:600;font-size:15px}.lvl i{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);margin-right:3px}.lvl .on{background:var(--ink)}
-.sp{font-weight:700;text-decoration:underline;text-underline-offset:3px}#special{margin:14px 0;padding:12px 15px;border:2px solid currentColor;border-radius:10px;max-width:70ch}.facts{padding:0;margin:8px 0 0;list-style:none;font-size:17px}.facts li{padding:9px 0;border-top:1px solid var(--line)}
+#days{width:100%;max-width:420px;min-height:48px;margin-top:14px;background:var(--bg);color:var(--ink);font-weight:600}#days[hidden]{display:none}.sp{font-weight:700;text-decoration:underline;text-underline-offset:3px}#special{margin:14px 0;padding:12px 15px;border:2px solid currentColor;border-radius:10px;max-width:70ch}.facts{padding:0;margin:8px 0 0;list-style:none;font-size:17px}.facts li{padding:9px 0;border-top:1px solid var(--line)}
 summary{cursor:pointer;font:700 25px/1.15 "Barlow Condensed",sans-serif;padding:16px 0;border-top:1px solid var(--line)}details[open]{padding-bottom:26px}
 .unit{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .rank{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:14px;margin-bottom:12px}.rank b{grid-column:1/-1;font-weight:600}
@@ -75,7 +74,7 @@ dialog{width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto;padding:
 </style></head><body>
 <div class="brand"><div class="in" role="img" aria-label="Slapstat+"><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true" fill="none"><path class="st" d="M104 6L62 90Q57 100 46 100H10" stroke-width="18" stroke-linejoin="round"/><path class="pl2" d="M36 22V70M12 46H60" stroke-width="15"/></svg><span aria-hidden="true">slapstat<b>+</b></span></div></div>
 <header class="band top"><div class="in"><h1>Analyse des matchs NHL</h1><div class="mut" id="stamp"></div>
-<div class="days" id="days"></div><button class="back" id="back">← Tous les matchs</button></div></header>
+<select id="days" aria-label="Choisir le jour"></select><button class="back" id="back">← Tous les matchs</button></div></header>
 <main>
 <section class="band" id="home"><div class="in"><div class="posters" id="list"></div><h2 style="margin-top:36px">Les conseils les plus solides du jour</h2><div class="tips" id="daytips"></div></div></section>
 <section class="band soft" id="track"><div class="in"><h2>Bilan des conseils</h2><p id="bintro"></p>
@@ -212,7 +211,7 @@ function sheet(id){
 function home(){
  const days=[...new Set(D.games.map(g=>g.day))],L=D.games.filter(x=>x.day==S.day);
  $('home').hidden=$('track').hidden=false;$('match').hidden=true;$('back').hidden=true;$('days').hidden=false;
- btns($('days'),days.map(d=>[d,day(d)]),S.day,k=>{S.day=k;home()});
+ $('days').innerHTML=days.map(d=>{const n=D.games.filter(g=>g.day==d).length,t=day(d);return`<option value="${d}"${d==S.day?' selected':''}>${t[0].toUpperCase()+t.slice(1)} (${n} match${n>1?'s':''})</option>`}).join('');$('days').onchange=e=>{S.day=e.target.value;home()};
  $('list').innerHTML=L.map(g=>{const T=tips(g),a=TC[g.away.abbr]||['#222','#fff'],h=TC[g.home.abbr]||['#444','#fff'];return`<button class="poster" data-id="${g.id}"><span class="art"><i style="background:${a[0]}"></i><i class="r" style="background:${h[0]}"></i><i class="s" style="background:${a[1]}"></i><span class="t1">${esc(g.away.abbr)}</span><span class="n1">${esc(g.away.name)}</span><span class="t2">${esc(g.home.abbr)}</span><span class="n2">${esc(g.home.name)}</span></span><span class="pin"><b>${esc(T[0].b)}${T[0].l?', '+pc(T[0].p):''}</b><span>${esc(T[1].b)} : ${pc(T[1].p)}</span><span>${g.live?'Commencé':time(g.start)}${g.facts.length?`, ${g.facts.length} fait${g.facts.length>1?'s':''} marquant${g.facts.length>1?'s':''}`:''}</span>${g.special?`<span class="sp">${esc(g.special.tag)}</span>`:''}${g.changes.length&&!g.live?'<span><strong>Conseil modifié</strong></span>':''}</span></button>`}).join('');
  const all=L.filter(g=>!g.live).flatMap(g=>tips(g).map(t=>({...t,g})));
  $('daytips').innerHTML=['Résultat','Over / under','Pointeur','Passeur','Buteur','Value fun'].map(k=>all.filter(t=>t.t==k&&t.l).sort((a,b)=>a.r?a.r-b.r:b.l-a.l||b.p-a.p)[0]).filter(Boolean).map(t=>card({...t,w:t.w.split(' Ensuite')[0]},`${t.t}, ${t.g.away.abbr} – ${t.g.home.abbr}`)).join('')||'<p>Tous les matchs de cette journée ont commencé.</p>'}
