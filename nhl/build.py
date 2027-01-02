@@ -5,12 +5,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from . import backtest, bilan, facts, fetch, fiches, lineups
+from . import backtest, bilan, combis, facts, fetch, fiches, lineups
 from .model import State, d
 
 ROOT = Path(__file__).resolve().parent.parent
 SEASONS = [20222023, 20232024, 20242025, 20252026, 20262027]
-BOOK = ROOT / "bilan.json"
+BOOK, COMBIS = ROOT / "bilan.json", ROOT / "combis.json"
 DAYS = 3  # nombre de journées de matchs affichées
 
 
@@ -261,6 +261,9 @@ def build():
     book = bilan.update(json.loads(BOOK.read_text()) if BOOK.exists() else [], data["games"], games, skaters, now)
     BOOK.write_text("[\n" + ",\n".join(json.dumps(c, ensure_ascii=False) for c in book) + "\n]\n")
     data["bilan"] = bilan.resume(book)
+    combi = combis.update(json.loads(COMBIS.read_text()) if COMBIS.exists() else [], data["games"], games, skaters, now)
+    COMBIS.write_text("[\n" + ",\n".join(json.dumps(c, ensure_ascii=False) for c in combi) + "\n]\n")
+    data["combis"] = combis.resume(combi)
     moved = bilan.changements(book)
     for g in data["games"]:
         g["changes"] = moved.get(g["id"], [])
@@ -271,6 +274,9 @@ def build():
     r = data["bilan"]
     print(f"Bilan : {sum(t['ok'] for t in r['types'])} conseils réussis sur {sum(t['n'] for t in r['types'])}, {r['matches']} matchs jugés, {r['waiting']} en attente")
 
+    for c in data["combis"]["now"]:
+        print(f"Combiné {c['kind']} {c['day']} ({c['p']:.0%}) : " + " + ".join(f"{x['b']} [{x['m']}]" for x in c["legs"]) + (" (modifié)" if c["log"] else ""))
+    print("Combinés jugés : " + ", ".join(f"{x['kind']} {x['ok']} sur {x['n']}" for x in data["combis"]["score"]))
 
 if __name__ == "__main__":
     build()

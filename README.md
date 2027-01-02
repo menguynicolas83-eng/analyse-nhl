@@ -9,4 +9,5 @@
 - Conseil « Value fun » : joueur de power play en série, ou dont le rôle grandit, 30 à 50 % de chances ; règle dans `nhl/bilan.py` (`value`), à garder identique dans `tips()` du site
 - `nhl/facts.py` : faits marquants ; `nhl/backtest.py` : test sur le passé ; `web/template.html` : interface
 - `nhl/bilan.py` : bilan des conseils, conservé dans `bilan.json` (à ne jamais perdre)
+- `nhl/combis.py` : combinés du jour (safe et fun), conservés dans `combis.json` (à ne jamais perdre)
 - Chaque été, ajouter la nouvelle saison à `SEASONS` dans `nhl/build.py`

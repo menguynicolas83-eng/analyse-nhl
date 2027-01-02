@@ -1,6 +1,6 @@
-import random, unittest
+import math, random, unittest
 from datetime import datetime, timezone
-from nhl import bilan, facts, fiches
+from nhl import bilan, combis, facts, fiches
 from nhl.facts import player_facts
 from nhl.lineups import find, from_dfo, lines, project
 from nhl.model import State, Players, markets, at_least_one
@@ -178,6 +178,41 @@ class T(unittest.TestCase):
         for fn in (lambda c: facts.player_facts("X", c, [], ("Dallas", "Stars"), False), lambda c: facts.goalie_facts("X", c, ("Dallas", "Stars"), False)):
             self.assertEqual(fn(card(100)), [])
             self.assertIn("101 matchs", fn(card(101))[0][1])
+
+    def test_combis(self):
+        def game(i, pts, goal, hour=0):
+            n = lambda p: -math.log(1 - p)
+            return dict(id=i, day="2026-12-30", start=f"2026-12-31T{hour:02}:00:00Z", live=False, home=dict(name="H", abbr=f"H{i}"), away=dict(name="A", abbr=f"A{i}"), odds={},
+                        combos={"00": dict(home=.5, away=.5, over={"5.5": .55, "6.5": .45})},
+                        players=[dict(id=i * 10, name=f"J{i}", g=n(goal), a=n(pts) - n(goal), out=False, streak=[0, 0, 0])])
+        gs = [game(1, .8, .4), game(2, .75, .45, 1), game(3, .7, .3, 2), game(4, .5, .2, 3)]
+        t0, t1 = datetime(2026, 12, 29, 20, tzinfo=timezone.utc), datetime(2026, 12, 30, 20, tzinfo=timezone.utc)
+        b = combis.update([], gs, [], {}, t0)
+        s, f = b
+        self.assertEqual([c["key"] for c in s["legs"]], [10, 20])  # 3 sélections : 42 %, trop peu
+        self.assertAlmostEqual(combis.proba(s["legs"]), .6, 3)
+        for c in b:
+            self.assertEqual(len({x["id"] for x in c["legs"]}), len(c["legs"]))  # un seul match par sélection
+        self.assertFalse({(x["id"], x["key"]) for x in s["legs"]} & {(x["id"], x["key"]) for x in f["legs"]})
+        b = combis.update(b, gs, [], {}, t1)
+        gs[2] = game(3, .9, .3, 2)
+        b = combis.update(b, gs, [], {}, t1)  # le jour même : un meilleur choix ne change rien
+        self.assertEqual(([c["key"] for c in b[0]["legs"]], b[0]["log"]), ([10, 20], []))
+        gs[0]["players"][0]["out"] = True
+        x = combis.update(b, gs, [], {}, t1)  # absence : combiné refait et signalé
+        self.assertEqual(([c["key"] for c in x[0]["legs"]], len(x[0]["log"])), ([30, 20], 1))
+        night = datetime(2026, 12, 31, 0, 30, tzinfo=timezone.utc)
+        self.assertEqual([c["key"] for c in combis.update(b, gs, [], {}, night)[0]["legs"]], [10, 20])  # commencé : figé
+        end = lambda i: dict(id=i, date="2026-12-30", homewin=True, hg=2, ag=2, extra=True, hf=3, af=2)
+        rows = lambda i, a: [dict(playerId=i * 10, goals=0, assists=a)] + [dict(playerId=900 + j, goals=0, assists=0) for j in range(35)]
+        late = datetime(2026, 12, 31, 8, tzinfo=timezone.utc)
+        y = combis.update(b, [], [end(1)], {1: rows(1, 1)}, late)
+        self.assertEqual((y[0]["res"], y[0]["legs"][0]["res"]), (None, 1))
+        self.assertEqual(combis.update(y, [], [end(1), end(2)], {1: rows(1, 1), 2: rows(2, 1)}, late)[0]["res"], 1)
+        self.assertEqual(combis.update(y, [], [end(1), end(2)], {1: rows(1, 1), 2: rows(2, 0)}, late)[0]["res"], 0)
+        z = combis.update(y, [], [end(1), end(2)], {1: rows(1, 1), 2: rows(7, 0)}, late)  # joueur non aligné : sélection retirée
+        r = combis.resume(z)
+        self.assertEqual((z[0]["res"], r["score"][0]["ok"], r["last"][-1]["p"] if r["last"] else None), (1, 1, .8))
 
     def test_special_games(self):
         ev = lambda n, v, neutral=True: dict(specialEvent=dict(name=dict(default=n)), venue=dict(default=v), neutralSite=neutral)
