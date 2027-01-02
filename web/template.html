@@ -4,6 +4,8 @@
 <meta property="og:title" content="Slapstat+"><meta property="og:description" content="Analyse des matchs NHL : conseils, compositions et statistiques des joueurs."><meta name="apple-mobile-web-app-title" content="Slapstat+">
 <meta name="claude:search" content="Slapstat+, outil d'analyse des matchs de hockey NHL en français. On clique sur l'affiche d'un match pour voir les conseils (résultat, over/under, pointeur, passeur, buteur), les faits marquants, les blessés, les lignes, le style de jeu, et comparer une cote à la cote juste. Une patinoire dessinée montre les chances de chaque équipe. Pronostics hockey, statistiques, probabilités.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#0b1226">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1226);--ink:light-dark(#0d1730,#eef2ff);--mut:light-dark(#525c74,#a9b4d0);--line:light-dark(#d5dbe8,#2a3659);--soft:light-dark(#f1f4fa,#141e3c);
@@ -11,7 +13,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+[tabindex="-1"]:focus{outline:none}h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px;margin-bottom:6px}h3{font-size:21px;margin:22px 0 8px}
 p{margin:0 0 12px;max-width:68ch}small,.mut{color:var(--mut);font-size:14px}
 .band{padding:28px max(5vw,16px)}.in{max-width:1180px;margin:auto}
@@ -31,7 +33,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--away);outline-offse
 .tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #home h2{margin-top:8px}
 .posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
-.poster{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;padding:0;text-align:left;border:0;border-radius:12px;overflow:hidden;background:var(--soft);line-height:1.35}
+.poster{color:inherit;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;padding:0;text-align:left;border:0;border-radius:12px;overflow:hidden;background:var(--soft);line-height:1.35}
 .poster:hover .art{filter:brightness(1.12)}
 .art{position:relative;display:block;height:168px;color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:700}
 .art i{position:absolute;inset:0}.art .r{clip-path:polygon(57% 0,100% 0,100% 100%,43% 100%)}.art .s{clip-path:polygon(56% 0,59% 0,45% 100%,42% 100%)}
@@ -72,8 +74,8 @@ td input{width:76px;padding:0 8px}.pos{font-weight:600}.pos::before{content:"▲
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pl b{display:inline-block;max-width:100%;margin-top:3px;padding:2px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .pl b small{font-size:13px;font-weight:400}.pl.na .av{filter:grayscale(1);opacity:.5}
-.link{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
-dialog{width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto;padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+.link{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;position:relative}.link::after{content:"";position:absolute;inset:-12px 0}
+dialog{overscroll-behavior:contain;width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto;padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
 .fh{display:flex;align-items:center;gap:14px;padding:18px;color:#fff}.fh h2{margin:0}.fh .av{flex:none;margin:0;width:84px}.fh button{margin-left:auto;align-self:start;background:#0004;border-color:#fff8;flex:none}
 .fb{padding:4px 18px 22px}.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.nums div{background:var(--soft);border-radius:10px;padding:9px 11px;font-size:14px;color:var(--mut)}.nums b{display:block;color:var(--ink);font:700 25px/1.1 "Barlow Condensed",sans-serif}
 .fb td{padding-block:6px}.hit{font-weight:600}
@@ -157,8 +159,8 @@ dialog{width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto;padding:
 <script id="data" type="application/json">__DATA__</script>
 <script>{
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const nf=(x,n=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n}),pc=(x,n=0)=>nf(x*100,n)+' %',odd=p=>p>.005?nf(1/p,2):'–';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/ (?=[%€])/g,'\u00a0');
+const nf=(x,n=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n}),pc=(x,n=0)=>nf(x*100,n)+'\u00a0%',odd=p=>p>.005?nf(1/p,2):'–';
 const P1=x=>pc(x),N1=x=>nf(x,1),N2=x=>nf(x,2);
 // [clé, nom, valeur, format, écart notable, plus haut = mieux]
 const CR=[['pts10','Points pris, 10 derniers matchs',t=>t.pts10,P1,.15,1],['xgp','Part des occasions (xG)',t=>t.xgp,x=>pc(x,1),.03,1],['gf','Buts marqués par match',t=>t.gf,N2,.35,1],['ga','Buts encaissés par match',t=>t.ga,N2,.35,0],
@@ -170,10 +172,12 @@ let S={day:null,id:null,g:{},open:{},form:'f0',tab:'point',team:'all',all:false,
 const mem=()=>{try{localStorage.setItem('nhl-analyse',JSON.stringify({odds:S.odds,off:S.off}))}catch{}};
 const day=s=>{const x=new Date(s+'T12:00:00');return x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
 const time=s=>new Date(s).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+// Adresse : #jour-AAAA-MM-JJ, #match-ID ou #page. L'historique retient la position de défilement de l'écran quitté.
+const rs=(st,u)=>{try{history.replaceState(st,'',u)}catch{}},hist=()=>{try{return history.state}catch{}};
 const G=()=>D.games.find(g=>g.id==S.id),pick=g=>S.g[g.id]||[0,0],C=(g,p=pick(g))=>g.combos[p[0]+''+p[1]];
 const fav=m=>{const h=m.home>=.5,p=Math.max(m.home,m.away);return{h,p,k:p>=.65?'Favori net':p>=.6?'Léger favori':'Match équilibré'}};
 const open=m=>{const p=m.over['6.5'];return p>=.48?'Plutôt ouvert':p<=.42?'Plutôt fermé':'Buts : dans la moyenne'};
-const btns=(el,items,cur,fn)=>{el.innerHTML=items.map(([k,t])=>`<button data-k="${esc(k)}" aria-pressed="${k==cur}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)fn(b.dataset.k)}};
+const btns=(el,items,cur,fn)=>{el.innerHTML=items.map(([k,t])=>`<button data-k="${esc(k)}" aria-pressed="${k==cur}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;fn(k);el.querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true})}};
 function rink(g,m){
  const w=Math.max(320,$('rink').parentNode.clientWidth),h=Math.min(250,Math.max(170,w*.3)),x=w*m.away,r=h*.28,cy=h/2,s=$('rink'),f=w<560?44:68,sm=w<560,py=sm?h*.76:cy,ty=sm?h*.32:cy;
  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('aria-label',`${g.away.name} ${pc(m.away)}, ${g.home.name} ${pc(m.home)}`);
@@ -188,7 +192,7 @@ function rows(g,m){const h=g.home.name,a=g.away.name,o=m.over,L=['4.5','5.5','6.
  ['Écart de buts'],['home-1.5',h+' −1,5',m.home_m15],['away+1.5',a+' +1,5',1-m.home_m15],['away-1.5',a+' −1,5',m.away_m15],['home+1.5',h+' +1,5',1-m.away_m15],
  ['Total de buts'],...L.flatMap(l=>[['over'+l,'Plus de '+f(l),o[l]],['under'+l,'Moins de '+f(l),1-o[l]]]),['Les deux équipes marquent (60 minutes)'],['btts','Oui',m.btts],['nobtts','Non',1-m.btts],
  ['Buts par équipe'],...['home','away'].flatMap(k=>['1.5','2.5','3.5'].map(l=>[k+'_o'+l,g[k].name+' plus de '+f(l),m[k+'_over'][l]]))]}
-const val=(p,o)=>{if(!(o>1))return'';const v=p*o-1;return`<span class="${v>0?'pos':'mut'}">${v>0?'+':'−'}${nf(Math.abs(v)*100)} €</span>`};
+const val=(p,o)=>{if(!(o>1))return'';const v=p*o-1;return`<span class="${v>0?'pos':'mut'}">${v>0?'+':'−'}${nf(Math.abs(v)*100)}&nbsp;€</span>`};
 const LV=[['À éviter',0],['Risqué',1],['Moyen',2],['Solide',3]];
 const lvl=n=>`<span class="lvl">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')} ${LV[n][0]}</span>`;
 const pn=(x,m,g)=>{const c=g.combos['00'];return x.side=='home'?m.lh/c.lh:m.la/c.la};
@@ -248,8 +252,8 @@ function sheet(id){
 function home(){
  const days=[...new Set(D.games.map(g=>g.day))],L=D.games.filter(x=>x.day==S.day);
  $('home').hidden=$('track').hidden=false;$('match').hidden=true;$('back').hidden=true;$('days').hidden=false;
- $('days').innerHTML=days.map(d=>{const n=D.games.filter(g=>g.day==d).length,t=day(d);return`<option value="${d}"${d==S.day?' selected':''}>${t[0].toUpperCase()+t.slice(1)} (${n} match${n>1?'s':''})</option>`}).join('');$('days').onchange=e=>{S.day=e.target.value;home()};
- $('list').innerHTML=L.map(g=>{const T=tips(g),a=TC[g.away.abbr]||['#222','#fff'],h=TC[g.home.abbr]||['#444','#fff'];return`<button class="poster" data-id="${g.id}"><span class="art"><i style="background:${a[0]}"></i><i class="r" style="background:${h[0]}"></i><i class="s" style="background:${a[1]}"></i><span class="t1">${esc(g.away.abbr)}</span><span class="n1">${esc(g.away.name)}</span><span class="t2">${esc(g.home.abbr)}</span><span class="n2">${esc(g.home.name)}</span></span><span class="pin"><b>${esc(T[0].b)}${T[0].l?', '+pc(T[0].p):''}</b><span>${esc(T[1].b)} : ${pc(T[1].p)}</span><span>${g.live?'Commencé':time(g.start)}${g.facts.length?`, ${g.facts.length} fait${g.facts.length>1?'s':''} marquant${g.facts.length>1?'s':''}`:''}</span>${g.special?`<span class="sp">${esc(g.special.tag)}</span>`:''}${g.changes.length&&!g.live?'<span><strong>Conseil modifié</strong></span>':''}</span></button>`}).join('');
+ $('days').innerHTML=days.map(d=>{const n=D.games.filter(g=>g.day==d).length,t=day(d);return`<option value="${d}"${d==S.day?' selected':''}>${t[0].toUpperCase()+t.slice(1)} (${n} match${n>1?'s':''})</option>`}).join('');$('days').onchange=e=>{S.day=e.target.value;home();rs(null,'#jour-'+S.day)};
+ $('list').innerHTML=L.map(g=>{const T=tips(g),a=TC[g.away.abbr]||['#222','#fff'],h=TC[g.home.abbr]||['#444','#fff'];return`<a class="poster" href="#match-${g.id}" data-id="${g.id}"><span class="art"><i style="background:${a[0]}"></i><i class="r" style="background:${h[0]}"></i><i class="s" style="background:${a[1]}"></i><span class="t1">${esc(g.away.abbr)}</span><span class="n1">${esc(g.away.name)}</span><span class="t2">${esc(g.home.abbr)}</span><span class="n2">${esc(g.home.name)}</span></span><span class="pin"><b>${esc(T[0].b)}${T[0].l?', '+pc(T[0].p):''}</b><span>${esc(T[1].b)} : ${pc(T[1].p)}</span><span>${g.live?'Commencé':time(g.start)}${g.facts.length?`, ${g.facts.length} fait${g.facts.length>1?'s':''} marquant${g.facts.length>1?'s':''}`:''}</span>${g.special?`<span class="sp">${esc(g.special.tag)}</span>`:''}${g.changes.length&&!g.live?'<span><strong>Conseil modifié</strong></span>':''}</span></a>`}).join('');
  const all=L.filter(g=>!g.live).flatMap(g=>tips(g).map(t=>({...t,g})));
  $('daytips').innerHTML=['Résultat','Over / under','Pointeur','Passeur','Buteur','Value fun'].map(k=>all.filter(t=>t.t==k&&t.l).sort((a,b)=>a.r?a.r-b.r:b.l-a.l||b.p-a.p)[0]).filter(Boolean).map(t=>card({...t,w:t.w.split(' Ensuite')[0]},`${t.t}, ${t.g.away.abbr} – ${t.g.home.abbr}`)).join('')||'<p>Tous les matchs de cette journée ont commencé.</p>'}
 function draw(){
@@ -282,24 +286,26 @@ function draw(){
  const od=k=>S.odds[g.id+k]??g.odds[k]??'',ho=Object.keys(g.odds).length;
  $('onote').textContent=ho?`Cotes préremplies : DraftKings (États-Unis), relevées ${new Date(D.odds_at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. Elles bougent : remplacez-les par celles de votre site.`:'Pas encore de cote publiée pour ce match : saisissez celles de votre site.';
  $('mk').innerHTML=rows(g,m).map(r=>r.length==1?`<tr><th colspan="5">${r[0]}</th></tr>`:`<tr><td>${esc(r[1])}</td><td>${pc(r[2])}</td><td>${odd(r[2])}</td><td><input inputmode="decimal" id="o${g.id}${r[0]}" data-k="${r[0]}" data-p="${r[2]}" aria-label="Votre cote, ${esc(r[1])}" value="${String(od(r[0])).replace('.',',')}"></td><td>${val(r[2],+od(r[0]))}</td></tr>`).join('')}
-function go(id){const g=D.games.find(x=>x.id==id);S.day=g?g.day:S.day||(D.games.find(x=>!x.live)||D.games[0]).day;S.id=g?g.id:null;if(!g)return home();S.team='all';S.all=false;draw()}
+const day0=()=>(D.games.find(x=>!x.live)||D.games[0]).day;
+function go(id){const g=D.games.find(x=>x.id==id),d=location.hash.startsWith('#jour-')&&location.hash.slice(6);if(D.games.some(x=>x.day==d))S.day=d;S.day=g?g.day:S.day||day0();S.id=g?g.id:null;if(!g)return home();S.team='all';S.all=false;draw()}
 function start(s){try{Object.assign(S,JSON.parse(localStorage.getItem('nhl-analyse')||'{}'))}catch{}
  if(s&&s.id)Object.assign(S,s);
  const old=Date.now()-Date.parse(D.updated)>30*36e5;for(const g of D.games)g.live=g.live||Date.now()>Date.parse(g.start);
  const T=D.test,E=T.team;$('stamp').textContent=`Mis à jour le ${new Date(D.updated).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. Résultats pris en compte jusqu'au ${day(D.last)}.${old?' Attention : page non mise à jour depuis plus d’un jour.':''}`;
  $('trust').innerHTML=`Le modèle a été réglé sur les saisons 2022 à 2025, puis testé sur <b>${nf(E.n)} matchs</b> joués depuis octobre 2025, chacun prédit avec les seules données d'avant le match. Le favori a gagné <b>${pc(E.fav_hit,1)}</b> du temps, contre ${pc(E.home_rate,1)} en choisissant toujours l'équipe à domicile. Le modèle devient vraiment utile quand il annonce 65&nbsp;% ou plus. <b>Les cotes des bookmakers n’entrent jamais dans les pourcentages</b> : elles servent seulement à comparer.`;
- $('tfav').innerHTML=E.fav_bins.map(b=>`<tr><td>${b.hi>1?'65 % et plus':nf(b.lo*100)+' à '+pc(b.hi)}</td><td>${nf(b.n)}</td><td>${pc(b.real)}</td></tr>`).join('');
+ $('tfav').innerHTML=E.fav_bins.map(b=>`<tr><td>${b.hi>1?'65&nbsp;% et plus':nf(b.lo*100)+' à '+pc(b.hi)}</td><td>${nf(b.n)}</td><td>${pc(b.real)}</td></tr>`).join('');
  $('tpl').innerHTML=[['point','Au moins un point'],['assist','Au moins une passe'],['goal','Au moins un but']].map(([k,t])=>`<tr><td>${t}</td><td>${pc(T.players[k].top3)}</td><td>${pc(T.players[k].all)}</td></tr>`).join('');
- const O=E.over65_bins,hi=O[O.length-1];$('limits').innerHTML=`Le nombre de buts reste très difficile à prévoir : dans les matchs classés « plutôt ouverts », il y a eu 7 buts ou plus ${pc(hi.real)} du temps, contre ${pc(E.totals['6.5'].real)} en moyenne. Ces tests connaissaient le vrai gardien et les joueurs alignés ; en pratique, il faut les vérifier. Les blessures sont relevées sur DailyFaceoff à chaque mise à jour de la page : une absence de dernière minute peut manquer.<br><br><b>Value fun</b> : un joueur de power play au-dessus de son niveau habituel, avec 30 à 50 % de chances. En priorité un joueur en série (4 matchs de suite avec un point, 3 avec une passe ou 2 avec un but), sinon un joueur dont le temps de jeu et les tirs montent. Sur 2 754 cas passés, il a réussi 38 % du temps, pour 39 % prévus : il rate donc plus d’une fois sur deux. Il est suivi à part dans le bilan ; avant le 1er janvier 2027, la règle était différente (joueurs en série).`;
+ const O=E.over65_bins,hi=O[O.length-1];$('limits').innerHTML=`Le nombre de buts reste très difficile à prévoir : dans les matchs classés « plutôt ouverts », il y a eu 7 buts ou plus ${pc(hi.real)} du temps, contre ${pc(E.totals['6.5'].real)} en moyenne. Ces tests connaissaient le vrai gardien et les joueurs alignés ; en pratique, il faut les vérifier. Les blessures sont relevées sur DailyFaceoff à chaque mise à jour de la page : une absence de dernière minute peut manquer.<br><br><b>Value fun</b> : un joueur de power play au-dessus de son niveau habituel, avec 30 à 50&nbsp;% de chances. En priorité un joueur en série (4 matchs de suite avec un point, 3 avec une passe ou 2 avec un but), sinon un joueur dont le temps de jeu et les tirs montent. Sur 2 754 cas passés, il a réussi 38&nbsp;% du temps, pour 39&nbsp;% prévus : il rate donc plus d’une fois sur deux. Il est suivi à part dans le bilan ; avant le 1er janvier 2027, la règle était différente (joueurs en série).`;
  const K=D.combis,KN={safe:'Combiné safe',fun:'Combiné fun'},mark=r=>r==null?'':r==1?'✓ ':r===0?'✗ ':'Annulé : ',cb=(c,done)=>`<div class="combi"><span class="mut">${esc(done?day(c.day)+(c.res?' · Réussi':' · Raté'):KN[c.kind])}</span><b>${done?KN[c.kind]:'Cote juste '+odd(c.p)}</b><p>${pc(c.p)} de chances${done?', cote juste '+odd(c.p):''}</p><ul class="facts">${c.legs.map(x=>`<li><b>${mark(x.res)}${esc(x.b)}</b><br><small>${esc(x.m)}, ${x.score?'score '+esc(x.score):time(x.start)}, ${pc(x.p)}</small></li>`).join('')}</ul>${c.log.length&&!done?`<p>Modifié le ${time(c.log[c.log.length-1].at)}. Avant : ${c.log[c.log.length-1].old.map(esc).join(' + ')}.</p>`:''}</div>`;
  $('cnow').innerHTML=[...new Set(K.now.map(c=>c.day))].map(d=>{const L=K.now.filter(c=>c.day==d),t=day(d);return`<h3>${t[0].toUpperCase()+t.slice(1)}</h3><div class="combis">${L.map(c=>cb(c)).join('')}</div>`}).join('')||'<p>Pas de combiné pour le moment : il faut au moins deux matchs avec des sélections assez fortes.</p>';
  $('cscore').innerHTML=K.last.length?`<table><thead><tr><th>Combiné</th><th>Réussis</th><th>Attendu</th></tr></thead><tbody>${K.score.map(x=>`<tr><td>${KN[x.kind]}</td><td>${x.ok} sur ${x.n}</td><td>${x.n?pc(x.exp):'–'}</td></tr>`).join('')}</tbody></table><details><summary>Derniers combinés jugés</summary><div class="combis">${K.last.map(c=>cb(c,1)).join('')}</div></details>`:'<p>Le suivi commence avec les premiers combinés ci-dessus. Réussis ou ratés, ils seront tous affichés ici.</p>';
- const B=D.bilan,bl=x=>`<tr><td>${x.name}</td><td>${x.ok} sur ${x.n}</td><td>${x.n?pc(x.ok/x.n):'–'}</td><td>${x.n?pc(x.exp):'–'}</td><td>${x.bets?(x.gain<0?'−':'+')+nf(Math.abs(x.gain))+' €':'–'}</td></tr>`,nb=B.types.reduce((a,x)=>a+(x.name=='Value fun'?0:x.n),0);
+ const B=D.bilan,bl=x=>`<tr><td>${x.name}</td><td>${x.ok} sur ${x.n}</td><td>${x.n?pc(x.ok/x.n):'–'}</td><td>${x.n?pc(x.exp):'–'}</td><td>${x.bets?(x.gain<0?'−':'+')+nf(Math.abs(x.gain))+'&nbsp;€':'–'}</td></tr>`,nb=B.types.reduce((a,x)=>a+(x.name=='Value fun'?0:x.n),0);
  $('bintro').textContent=nb?`${nb} conseils jugés sur ${B.matches} matchs depuis le ${day(B.since)}, ${B.waiting} matchs en attente. Chaque conseil est figé au coup d'envoi.${nb<300?' C’est encore trop peu pour conclure : quelques résultats chanceux ou malchanceux suffisent à tout changer.':''}`:`Le suivi commence le ${B.since?day(B.since):'prochain match'} : ${B.waiting} matchs en attente. Chaque conseil est figé au coup d'envoi, puis jugé sur le résultat officiel. Premiers résultats après les prochains matchs.`;
  $('btabs').hidden=$('bnote').hidden=$('d-last').hidden=!nb;$('btype').innerHTML=B.types.map(bl).join('');$('blev').innerHTML=B.levels.map(bl).join('');
  $('blast').innerHTML=B.last.map(c=>`<div class="unit"><b>${c.res?'✓ Réussi':'✗ Raté'}</b> : ${c.t}, ${esc(c.b)} (${pc(c.p)})<br><small>${esc(c.m)}, score ${esc(c.score)}, ${day(c.day)}${c.odd?', cote '+nf(c.odd,2):''}</small></div>`).join('');
  if(!D.games.length){$('title').textContent='Aucun match prévu dans les prochains jours';return}
- $('list').onclick=e=>{const b=e.target.closest('.poster');if(b)location.hash='match-'+b.dataset.id};$('back').onclick=()=>{location.hash='matchs'};
+ let back=null,want=null;document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;rs({y:scrollY});if(a.matches('.poster'))back={day:S.day,y:scrollY}},true);
+ $('back').onclick=()=>{want=back?.day==S.day?back.y:null;location.hash='jour-'+S.day};
  for(const d of document.querySelectorAll('details')){if(d.id in S.open)d.open=S.open[d.id];d.ontoggle=()=>{S.open[d.id]=d.open}}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-p].pl,[data-p].link');if(b)sheet(+b.dataset.p);else if(e.target==$('sheet'))$('sheet').close()});addEventListener('hashchange',()=>$('sheet').open&&$('sheet').close());
  $('crit').onchange=e=>{const k=e.target.id.slice(2);S.off=e.target.checked?S.off.filter(x=>x!=k):[...S.off,k];mem();draw();$('c-'+k).focus()};
@@ -308,13 +314,15 @@ function start(s){try{Object.assign(S,JSON.parse(localStorage.getItem('nhl-analy
  $('mk').oninput=e=>{const i=e.target,v=parseFloat(i.value.replace(',','.'));S.odds[S.id+i.dataset.k]=v||'';mem();i.closest('tr').lastElementChild.innerHTML=val(+i.dataset.p,v)};
  const pages=[...document.querySelectorAll('.page')],burger=$('burger'),menu=$('menu'),shut=()=>{menu.hidden=true;burger.setAttribute('aria-expanded',false)};
  if(FORM){$('form').href=FORM;$('m-avis').hidden=false}
- const route=()=>{const h=location.hash.slice(1),p=pages.find(x=>x.dataset.page==h&&(h!='avis'||FORM));pages.forEach(x=>x.hidden=x!=p);$('fiable').hidden=!!p;
+ const route=()=>{let h=location.hash.slice(1);if((!h||h=='matchs')&&S.day!=day0()){h='jour-'+S.day;rs(hist(),'#'+h)}const p=pages.find(x=>x.dataset.page==h&&(h!='avis'||FORM));pages.forEach(x=>x.hidden=x!=p);$('fiable').hidden=!!p;
   if(p){$('home').hidden=$('track').hidden=$('match').hidden=$('days').hidden=true;$('back').hidden=false}
-  for(const a of menu.children)a.getAttribute('href')=='#'+(h||'matchs')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  const t=!p&&(h=='track'||h=='fiable')&&$(h);if(t)t.scrollIntoView();return p};
+  for(const a of menu.children)a.getAttribute('href')=='#'+(!h||h.startsWith('jour-')?'matchs':h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  const t=!p&&(h=='track'||h=='fiable')&&$(h);if(t)t.scrollIntoView();
+  const m=!p&&S.id&&G(),hd=m?$('title'):(p||t||document.querySelector('.top')).querySelector('h1,h2');document.title=(m||p?hd.textContent+' · ':'')+'Slapstat+';return hd};
  burger.onclick=()=>{menu.hidden=!menu.hidden;burger.setAttribute('aria-expanded',!menu.hidden)};menu.onclick=e=>{if(e.target.closest('a'))shut()};
  document.addEventListener('click',e=>{if(!e.target.closest('#menu,#burger'))shut()});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!menu.hidden){shut();burger.focus()}});
- addEventListener('hashchange',()=>{shut();go(+location.hash.slice(7));scrollTo(0,0);route()});
+ addEventListener('hashchange',()=>{const was=S.id,y=want??hist()?.y;want=null;shut();go(+location.hash.slice(7));scrollTo(0,0);let f=route();if(y!=null)scrollTo(0,y);
+  if(!$('home').hidden&&was&&y!=null)f=document.querySelector(`.poster[data-id="${was}"]`)||f;if(!f.matches('a'))f.tabIndex=-1;f.focus({preventScroll:true})});
  const keep={team:S.team,all:S.all};go(+location.hash.slice(7)||s&&s.id);if(S.id){Object.assign(S,keep);draw()}route();
  const ro=new ResizeObserver(()=>{if(S.id)rink(G(),C(G()))});ro.observe($('rink').parentNode);
  window.claude?.hot?.snapshot?.(()=>S)}
