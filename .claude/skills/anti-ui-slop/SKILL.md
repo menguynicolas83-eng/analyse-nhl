@@ -8,6 +8,10 @@ description: Règles de design contre l'interface générique « faite par une I
 Une interface est du « slop » quand elle irait aussi bien à n'importe quel autre produit.
 Test : si on remplace « NHL » par « comptabilité » et que rien ne choque, c'est à refaire.
 
+## Validation obligatoire
+
+Ne rien modifier sans l'accord de l'utilisateur. D'abord présenter ce qui change, où et pourquoi (avec une capture ou une maquette hors du dépôt si c'est visuel), puis attendre son oui. L'accord vaut pour ce qui a été présenté, pas pour la suite.
+
 ## Avant de coder
 
 1. Lire les variables et les classes de `web/template.html`. Réutiliser avant d'ajouter.
