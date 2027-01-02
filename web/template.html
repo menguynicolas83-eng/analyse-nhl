@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1226);--ink:light-dark(#0d1730,#eef2ff);--mut:light-dark(#525c74,#a9b4d0);--line:light-dark(#d5dbe8,#2a3659);--soft:light-dark(#f1f4fa,#141e3c);
+:root{--few:color-mix(in srgb,var(--mut) 50%,var(--bg));color-scheme:light dark;--bg:light-dark(#fff,#0b1226);--ink:light-dark(#0d1730,#eef2ff);--mut:light-dark(#525c74,#a9b4d0);--line:light-dark(#d5dbe8,#2a3659);--soft:light-dark(#f1f4fa,#141e3c);
 --top:light-dark(#0b2a7f,#0a1c55);--home:light-dark(#c8102e,#ff5f73);--away:light-dark(#1d4fd7,#6f97ff);--hs:light-dark(#fbe3e6,#40172a);--as:light-dark(#e0e8fd,#17275a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -41,10 +41,10 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--away);outline-offse
 .art .n1{left:15px;top:72px;font-size:18px}.art .n2{right:15px;bottom:14px;font-size:18px}
 .pin{display:block;padding:12px 14px 14px}.pin b{display:block;font-size:17px;font-weight:600}.pin span{display:block;font-size:14px;color:var(--mut)}
 .back{background:none;color:#fff;border-color:#ffffff66;margin-top:14px}
-.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr));gap:14px;margin-top:14px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
 .tip{background:var(--soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column}
 .tip>span{font-size:14px;color:var(--mut)}.tip>b{font:700 25px/1.1 "Barlow Condensed",sans-serif;margin:4px 0}.tip p{font-size:14px;line-height:1.4;margin:6px 0 0}
-.lvl{font-weight:600;font-size:15px}.lvl i{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);margin-right:3px}.lvl .on{background:var(--ink)}
+.pct{display:flex;align-items:baseline;gap:12px}.pct strong{font:700 30px/1.1 "Barlow Condensed",sans-serif}.lvl{font-weight:600;font-size:15px}.lvl i{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);margin-right:3px}.lvl .on{background:var(--ink)}
 #days{width:100%;max-width:420px;min-height:48px;margin-top:14px;background:var(--bg);color:var(--ink);font-weight:600}#days[hidden]{display:none}.sp{font-weight:700;text-decoration:underline;text-underline-offset:3px}#special{margin:14px 0;padding:12px 15px;border:2px solid currentColor;border-radius:10px;max-width:70ch}.facts{padding:0;margin:8px 0 0;list-style:none;font-size:17px}.facts li{padding:9px 0;border-top:1px solid var(--line)}
 summary{cursor:pointer;font:700 25px/1.15 "Barlow Condensed",sans-serif;padding:16px 0;border-top:1px solid var(--line)}details[open]{padding-bottom:26px}
 .unit{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -60,7 +60,7 @@ label{display:block;font-size:14px;color:var(--mut)}label select{display:block;w
 .crit .h{background:var(--hs);font-weight:600}.crit .a{background:var(--as);font-weight:600}.crit .v{padding:3px 9px;border-radius:6px}.off{opacity:.45}
 .hist{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;align-items:end;height:170px;margin-top:10px}
 .hist div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}
-.hist i{display:block;background:var(--away);border-radius:4px 4px 0 0;min-height:1px}.hist .up i{background:var(--home)}
+.hist i{display:block;background:var(--few);border-radius:4px 4px 0 0;min-height:1px}.hist .up i{background:var(--ink)}
 .key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{text-align:left;font-size:14px;font-weight:500;color:var(--mut)}
 td,th{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:middle}tbody th{padding-top:18px;color:var(--ink);font-weight:600;font-size:16px}
@@ -84,7 +84,7 @@ dialog{overscroll-behavior:contain;width:min(560px,100%);max-width:100%;max-heig
 <div class="brand"><div class="in"><a class="logo" href="#matchs" aria-label="Slapstat+, accueil"><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true" fill="none"><path class="st" d="M104 6L62 90Q57 100 46 100H10" stroke-width="18" stroke-linejoin="round"/><path class="pl2" d="M36 22V70M12 46H60" stroke-width="15"/></svg><span aria-hidden="true">slapstat<b>+</b></span></a>
 <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav id="menu" aria-label="Menu" hidden><a href="#matchs">Les matchs</a><a href="#combis">Combinés du jour</a><a href="#presentation">Présentation</a><a href="#guide">Comprendre les conseils</a><a href="#track">Bilan des conseils</a><a href="#fiable">Peut-on s'y fier ?</a><a href="#avis" id="m-avis" hidden>Avis et problèmes</a><a href="#responsable">Jouer responsable</a></nav></div></div>
-<header class="band top"><div class="in"><h1>Analyse des matchs NHL</h1><div class="mut" id="stamp"></div>
+<header class="band top"><div class="in"><h1 id="title">Analyse des matchs NHL</h1><div id="when"></div><div class="mut" id="stamp"></div>
 <select id="days" aria-label="Choisir le jour"></select><button class="back" id="back">← Tous les matchs</button></div></header>
 <main>
 <section class="band" id="home"><div class="in"><div class="posters" id="list"></div><h2 style="margin-top:36px">Les conseils les plus solides du jour</h2><div class="tips" id="daytips"></div></div></section>
@@ -94,7 +94,7 @@ dialog{overscroll-behavior:contain;width:min(560px,100%);max-width:100%;max-heig
 <p class="mut" id="bnote" style="margin-top:12px">* Gain ou perte avec 10&nbsp;€ sur chaque conseil dont la cote DraftKings était connue avant le match. Les joueurs n'ont pas de cote relevée. « Attendu » : taux que le modèle avait annoncé.</p>
 <details id="d-last" style="margin-top:12px"><summary>Derniers conseils jugés</summary><div id="blast"></div></details></div></section>
 <div id="match">
-<section class="band"><div class="in"><h2 id="title"></h2><div class="mut" id="when"></div><div id="special" hidden></div>
+<section class="band"><div class="in"><div id="special" hidden></div>
 <svg id="rink" role="img"></svg>
 <h2 style="margin-top:22px">Nos conseils</h2><div class="tips" id="tips"></div>
 <div id="chbox"><h3>Conseils modifiés depuis la première analyse</h3><ul class="facts" id="changes"></ul></div>
@@ -114,7 +114,7 @@ dialog{overscroll-behavior:contain;width:min(560px,100%);max-width:100%;max-heig
 <details id="d-stats"><summary>Comparer les statistiques</summary><div class="cols"><div>
 <p class="mut">Couleur = avantage notable. Décochez les critères qui ne comptent pas pour vous : votre choix est mémorisé.</p><div id="crit"></div><p id="critsum" style="margin-top:12px"></p></div>
 <div><h3 id="gtitle" style="margin-top:0"></h3><p id="gtext"></p><div class="hist" id="hist"></div>
-<p class="mut" style="margin-top:8px">Chance de chaque total de buts, prolongation comprise. <span class="key" style="background:var(--away)"></span>6 ou moins <span class="key" style="background:var(--home)"></span>7 ou plus</p></div></div></details>
+<p class="mut" style="margin-top:8px">Chance de chaque total de buts, prolongation comprise. <span class="key" style="background:var(--few)"></span>6 ou moins <span class="key" style="background:var(--ink)"></span>7 ou plus</p></div></div></details>
 <details id="d-bets"><summary>Tous les paris et comparateur de cotes</summary>
 <p>La cote juste correspond exactement à la probabilité calculée. Saisissez la cote de votre site : « Rendement » dit ce que rapporteraient en moyenne 100&nbsp;€ misés si le modèle avait raison.</p>
 <p class="mut" id="onote"></p>
@@ -208,7 +208,7 @@ function tips(g){
  let V=null;for(const[j,t,min,what,fn,did]of[[0,'Pointeur',4,'au moins un point',x=>x.g+x.a,'marqué au moins un point'],[1,'Passeur',3,'passe décisive',x=>x.a,'fait une passe décisive'],[2,'Buteur',2,'but',x=>x.g,'marqué un but']]){const tk=T.find(y=>y.t==t);for(const x of P){const e=x.up?x.up[j]:0,n=x.streak[j],run=n>=min,p=1-Math.exp(-fn(x)*pn(x,m,g));if(e>=(run?1.05:x.rise?1.1:99)&&p>=.3&&p<=.5&&tk?.id!=x.id&&(!V||run>V.run||run==V.run&&e>V.r)){const[a,b,c,d,,f]=x.role;V={run,r:e,t:'Value fun',id:x.id,b:`${x.name}, ${what}`,p,l:1,w:`${g[x.side].abbr}. ${run?`En forme : a ${did} dans chacun de ses ${n} derniers matchs. `:''}${x.rise?`En hausse : ${mmss(Math.round(a))} de jeu hors power play (${mmss(Math.round(d))} d'habitude) et ${nf(c,1)} tirs par match (${nf(f,1)}). `:''}Joue ${pc(b)} du power play de son équipe. Pour le fun, avec une petite mise, et seulement si votre site paie plus que ${odd(p)}.`}}}}
  if(V)T.push(V);
  return T}
-const card=(t,sub)=>`<div class="tip"><span>${sub?esc(sub):t.t}</span><b>${t.id?link(t.id,t.b):esc(t.b)}</b>${lvl(t.l)}<p>${t.l||t.t!='Résultat'?`<strong>${pc(t.p)}</strong> de chances, cote juste ${odd(t.p)}. `:''}${esc(t.w)}</p></div>`;
+const card=(t,sub)=>`<div class="tip"><span>${sub?esc(sub):t.t}</span><b>${t.id?link(t.id,t.b):esc(t.b)}</b><div class="pct">${t.l||t.t!='Résultat'?`<strong>${pc(t.p)}</strong>`:''}${lvl(t.l)}</div><p>${t.l||t.t!='Résultat'?`Cote juste ${odd(t.p)}. `:''}${esc(t.w)}</p></div>`;
 const good=(r,k)=>k=='defence'?33-r:r;
 const SK=[['pace','Rythme (tentatives de tir des deux équipes)'],['volume','Volume de tirs'],['quality','Qualité des occasions'],['attack','Danger offensif (xG)'],['defence','Solidité défensive (xG concédés)'],['hits','Jeu physique (mises en échec)']];
 const words=t=>{const r=k=>good(t.style[k].r,k),o=[];for(const[k,a,b]of[['pace','rythme élevé','rythme lent'],['attack','attaque dangereuse','attaque peu dangereuse'],['defence','défense solide','défense perméable'],['quality','cherche les occasions nettes','tire de loin ou sans danger'],['hits','jeu physique','peu de contacts']])r(k)<=8?o.push(a):r(k)>=25&&o.push(b);if(t.pen>=3.3)o.push('souvent pénalisée');return o};
@@ -250,10 +250,11 @@ function sheet(id){
  $('sheet').innerHTML=`<div class="fh" style="background:${col(c.t)}">${face(id,c)}<div><h2 id="shn">${esc(c.n)}</h2>${esc(g&&g.home.abbr==c.t?g.home.name:g&&g.away.abbr==c.t?g.away.name:c.t)}${PO[c.pos]?', '+PO[c.pos]:''}${c.num!=null?', n° '+c.num:''}</div><button id="shx">Fermer</button></div><div class="fb">${ch}<h3>Saison en cours</h3>${s[0]?`<div class="nums">${nums}</div><h3>Derniers matchs</h3><p>${sum}</p><table><thead><tr><th>Date</th><th>Match</th>${head}</tr></thead><tbody>${body}</tbody></table>`:'<p>Aucun match joué cette saison en NHL.</p>'}</div>`;
  $('shx').onclick=()=>$('sheet').close();if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
 function home(){
+ $('title').textContent='Analyse des matchs NHL';$('when').textContent='';
  const days=[...new Set(D.games.map(g=>g.day))],L=D.games.filter(x=>x.day==S.day);
  $('home').hidden=$('track').hidden=false;$('match').hidden=true;$('back').hidden=true;$('days').hidden=false;
  $('days').innerHTML=days.map(d=>{const n=D.games.filter(g=>g.day==d).length,t=day(d);return`<option value="${d}"${d==S.day?' selected':''}>${t[0].toUpperCase()+t.slice(1)} (${n} match${n>1?'s':''})</option>`}).join('');$('days').onchange=e=>{S.day=e.target.value;home();rs(null,'#jour-'+S.day)};
- $('list').innerHTML=L.map(g=>{const T=tips(g),a=TC[g.away.abbr]||['#222','#fff'],h=TC[g.home.abbr]||['#444','#fff'];return`<a class="poster" href="#match-${g.id}" data-id="${g.id}"><span class="art"><i style="background:${a[0]}"></i><i class="r" style="background:${h[0]}"></i><i class="s" style="background:${a[1]}"></i><span class="t1">${esc(g.away.abbr)}</span><span class="n1">${esc(g.away.name)}</span><span class="t2">${esc(g.home.abbr)}</span><span class="n2">${esc(g.home.name)}</span></span><span class="pin"><b>${esc(T[0].b)}${T[0].l?', '+pc(T[0].p):''}</b><span>${esc(T[1].b)} : ${pc(T[1].p)}</span><span>${g.live?'Commencé':time(g.start)}${g.facts.length?`, ${g.facts.length} fait${g.facts.length>1?'s':''} marquant${g.facts.length>1?'s':''}`:''}</span>${g.special?`<span class="sp">${esc(g.special.tag)}</span>`:''}${g.changes.length&&!g.live?'<span><strong>Conseil modifié</strong></span>':''}</span></a>`}).join('');
+ $('list').innerHTML=L.map(g=>{const T=tips(g),F=fav(C(g)),a=TC[g.away.abbr]||['#222','#fff'],h=TC[g.home.abbr]||['#444','#fff'];return`<a class="poster" href="#match-${g.id}" data-id="${g.id}"><span class="art"><i style="background:${a[0]}"></i><i class="r" style="background:${h[0]}"></i><i class="s" style="background:${a[1]}"></i><span class="t1">${esc(g.away.abbr)}</span><span class="n1">${esc(g.away.name)}</span><span class="t2">${esc(g.home.abbr)}</span><span class="n2">${esc(g.home.name)}</span></span><span class="pin"><b>${T[0].l?`${esc(T[0].b)}, ${pc(T[0].p)}`:`Serré : ${esc((F.h?g.home:g.away).name)} ${pc(F.p)}`}</b><span>${esc(T[1].b)} : ${pc(T[1].p)}</span><span>${g.live?'Commencé':time(g.start)}${g.facts.length?`, ${g.facts.length} fait${g.facts.length>1?'s':''} marquant${g.facts.length>1?'s':''}`:''}</span>${g.special?`<span class="sp">${esc(g.special.tag)}</span>`:''}</span></a>`}).join('');
  const all=L.filter(g=>!g.live).flatMap(g=>tips(g).map(t=>({...t,g})));
  $('daytips').innerHTML=['Résultat','Over / under','Pointeur','Passeur','Buteur','Value fun'].map(k=>all.filter(t=>t.t==k&&t.l).sort((a,b)=>a.r?a.r-b.r:b.l-a.l||b.p-a.p)[0]).filter(Boolean).map(t=>card({...t,w:t.w.split(' Ensuite')[0]},`${t.t}, ${t.g.away.abbr} – ${t.g.home.abbr}`)).join('')||'<p>Tous les matchs de cette journée ont commencé.</p>'}
 function draw(){
@@ -262,7 +263,9 @@ function draw(){
  $('title').textContent=`${A.name} chez ${H.name}`;$('when').textContent=(g.live?'Match commencé : analyse faite avant la mise au jeu. ':'')+`Mise au jeu ${time(g.start)}, heure de votre appareil.`;
  $('special').hidden=!g.special;if(g.special)$('special').innerHTML=`<b>${esc(g.special.tag)}</b><br>${esc(g.special.text)} Ce n’est pas compté dans les pourcentages : prudence, surtout sur le nombre de buts.`;
  $('tips').innerHTML=tips(g).map(t=>card(t)).join('');
- $('chbox').hidden=!g.changes.length;$('changes').innerHTML=g.changes.slice().reverse().map(c=>`<li><b>${esc(c.t)}</b> : ${esc(c.old)} → <b>${esc(c.new)}</b> <small>${new Date(c.at).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}</small></li>`).join('');
+ // Un « Value fun » revenu n'est pas noté dans l'historique : on tait alors sa disparition.
+ const vf=tips(g).some(t=>t.t=='Value fun'),ch=g.changes.filter(c=>!(vf&&c.t=='Value fun'&&c.new=='aucun conseil'));
+ $('chbox').hidden=!ch.length;$('changes').innerHTML=ch.slice().reverse().map(c=>`<li><b>${esc(c.t)}</b> : ${esc(c.old)} → <b>${esc(c.new)}</b> <small>${new Date(c.at).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}</small></li>`).join('');
  $('factbox').hidden=!g.facts.length;$('facts').innerHTML=g.facts.map(x=>`<li>${esc(x)}</li>`).join('');
  $('scen').textContent=scenario(g,m);$('teams').innerHTML=teamBox(A)+teamBox(H);compo(g);
  $('style').innerHTML='<div class="cols">'+[[A,'away'],[H,'home']].map(([t,k])=>`<div><h3>${esc(t.name)}</h3><p>${t.rec} (victoires, défaites, défaites en prolongation). 5 derniers matchs, du plus ancien au plus récent : <b>${t.form.join(' ')}</b>.</p><p>Style : ${words(t).join(', ')||'équilibré, sans trait dominant'}.</p>${SK.map(([q,n])=>{const x=good(t.style[q].r,q);return`<div class="rank"><b>${n} : ${x==1?'1er':x+'e'} sur 32</b><span class="bar" style="grid-column:1/-1;width:${(33-x)/32*100}%;background:var(--${k})"></span></div>`}).join('')}</div>`).join('')+'</div><p class="mut">Rangs parmi les 32 équipes cette saison ; barre pleine = premier rang.</p>';
